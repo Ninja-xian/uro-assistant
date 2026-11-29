@@ -1,0 +1,40 @@
+/* 托管平台（deed.page 免费版）会在右下角固定一枚角标和 Report abuse 链接。
+   这里只“让位”：把固定底栏抬到角标之上，并在底部铺一条白带承接这两个链接，
+   不隐藏、不改动托管方的任何元素。仅在检测到角标时由 hostfoot.js 加 deed-host 类。 */
+body.deed-host { --hostfoot: 0px; }
+
+body.deed-host .mobilebar { bottom: var(--hostfoot); }
+body.deed-host .side,
+body.deed-host .rail { bottom: var(--hostfoot); }
+body.deed-host .side-foot { bottom: var(--hostfoot); }
+body.deed-host .modal { height: calc(100% - var(--hostfoot)); }
+body.deed-host .modal-foot { bottom: var(--hostfoot); }
+body.deed-host .toast { bottom: calc(84px + var(--hostfoot)); }
+
+body.deed-host .form-inner {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom) + var(--hostfoot));
+}
+body.deed-host .side-inner {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom) + var(--hostfoot));
+}
+body.deed-host .rail {
+  padding-bottom: calc(90px + env(safe-area-inset-bottom) + var(--hostfoot));
+}
+
+body.deed-host::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--hostfoot);
+  background: #fff;
+  z-index: 44;
+  pointer-events: none;
+}
+
+/* 检索页：让出底部安全区，避免角标压住最后一条记录 / 查看器按钮 */
+body.deed-host.search-app { padding-bottom: calc(var(--hostfoot) + env(safe-area-inset-bottom)); }
+body.deed-host.search-app .modal { height: calc(100% - var(--hostfoot)); }
+body.deed-host.search-app .modal-foot { bottom: var(--hostfoot); }
+body.deed-host.search-app .modal-body { padding-bottom: calc(100px + var(--hostfoot)); }
