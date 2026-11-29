@@ -1,0 +1,4146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d7490">
+<title>泌尿外科病历检索</title>
+<style>
+/* ==========================================================================
+   泌尿外科病历助手 · 样式
+   设计目标：床旁平板/笔记本可用，信息密度高但不拥挤
+   ========================================================================== */
+
+:root {
+  --bg: #eef4f6;
+  --paper: #ffffff;
+  --ink: #10313a;
+  --ink-2: #33565e;
+  --muted: #6b878d;
+  --line: #dce7e9;
+  --line-soft: #eaf1f2;
+  --brand: #0d7490;
+  --brand-deep: #0a5d75;
+  --brand-soft: #e4f2f4;
+  --brand-softer: #f2f9fa;
+  --accent: #0f9e8e;
+  --warn: #a15c07;
+  --warn-bg: #fff8e8;
+  --warn-line: #f0d49a;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --danger-line: #f3c6c1;
+  --ok: #157347;
+  --ok-bg: #eef8f1;
+  --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(16, 49, 58, .05);
+  --shadow: 0 8px 28px rgba(16, 49, 58, .08);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, h4, p { margin: 0; }
+
+/* ---------- 通用控件 ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.btn:hover { border-color: #b9cfd3; background: #fbfdfd; }
+.btn:active { transform: translateY(.5px); }
+.btn.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(13, 116, 144, .22);
+}
+.btn.primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: rgba(13, 116, 144, .07); }
+.btn.sm { height: 32px; padding: 0 10px; font-size: 13px; border-radius: 9px; }
+.btn.block { width: 100%; }
+.btn.danger { color: var(--danger); border-color: var(--danger-line); background: #fff; }
+.btn.danger:hover { background: var(--danger-bg); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+.icon { width: 16px; height: 16px; flex: none; display: block; }
+
+/* ---------- 顶栏 ---------- */
+
+.topbar {
+  height: 62px;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(145deg, #10879f, #0b6479);
+  display: grid; place-items: center;
+  box-shadow: 0 3px 10px rgba(11, 100, 121, .28);
+  flex: none;
+}
+.brand-mark svg { width: 20px; height: 20px; color: #fff; }
+.brand-text { min-width: 0; }
+.brand-name { font-size: 15.5px; font-weight: 700; letter-spacing: .3px; line-height: 1.25; }
+.brand-sub { font-size: 11.5px; color: var(--muted); letter-spacing: .4px; line-height: 1.3; }
+
+.patient-pill {
+  display: flex; align-items: center; gap: 10px;
+  height: 40px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fbfdfd;
+  min-width: 0;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.patient-pill:hover { border-color: #b9cfd3; background: #fff; }
+.patient-pill .pp-main { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.pp-name { font-weight: 650; font-size: 14px; }
+.pp-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.patient-pill .pp-empty { font-size: 13px; color: var(--muted); padding: 0 8px 0 0; }
+.patient-pill .caret { color: #9db4b8; margin-right: 4px; }
+
+.top-spacer { flex: 1; }
+
+.save-state {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--muted);
+  white-space: nowrap;
+}
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: #37b26c; }
+.save-state.saving .save-dot { background: #e0a100; }
+
+/* ---------- 三栏布局 ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 416px;
+  height: calc(100vh - 62px);
+  min-height: 0;
+}
+
+.rail {
+  border-right: 1px solid var(--line);
+  background: #f7fbfb;
+  padding: 18px 14px 24px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.form-col {
+  overflow-y: auto;
+  min-height: 0;
+  scroll-behavior: smooth;
+}
+
+.side {
+  border-left: 1px solid var(--line);
+  background: #fbfdfd;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 18px 16px 28px;
+}
+
+/* ---------- 左侧：病种 + 步骤 ---------- */
+
+.rail-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #8aa4a9;
+  text-transform: uppercase;
+  margin: 0 4px 8px;
+}
+
+.disease-card {
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 13px;
+  padding: 12px;
+  margin-bottom: 20px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.disease-card:hover { border-color: #b7cdd1; box-shadow: var(--shadow-sm); }
+.disease-card .dc-top { display: flex; align-items: center; gap: 8px; }
+.dc-badge {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .5px;
+  color: var(--brand); background: var(--brand-soft);
+  border-radius: 6px; padding: 2px 6px;
+}
+.dc-change { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+.dc-name { font-weight: 650; font-size: 15px; margin-top: 7px; line-height: 1.35; }
+.dc-desc { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 步骤图：一条横向流程，替代原左栏竖排步骤 */
+.step-map {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 22px;
+}
+.sm-step {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 9px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: left;
+  transition: border-color .13s, background .13s, color .13s;
+}
+.sm-step:hover { border-color: #bcd4d8; color: var(--ink-2); }
+.sm-num {
+  width: 19px; height: 19px; border-radius: 6px;
+  display: grid; place-items: center; flex: none;
+  font-size: 10.5px; font-weight: 700;
+  background: #eaf2f3; color: #75939a;
+}
+.sm-name, .sm-short { width: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-short { display: none; }
+.sm-step.on {
+  background: var(--brand-soft);
+  border-color: #b7d9de;
+  color: var(--brand-deep);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px rgba(13, 116, 144, .08);
+}
+.sm-step.on .sm-num { background: var(--brand); color: #fff; }
+.sm-step.done .sm-num { background: #d9efe4; color: var(--ok); }
+.sm-step.on.done .sm-num { background: var(--brand); color: #fff; }
+
+.rail-link {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 12px; padding: 2px 0;
+  border: 0; background: none;
+  font-size: 11.5px; color: var(--muted);
+  cursor: pointer;
+}
+.rail-link:hover { color: var(--brand); text-decoration: underline; }
+.rail-link .icon { width: 13px; height: 13px; }
+.rail-safe { margin-top: 10px; font-size: 11px; color: #9db4b8; }
+
+.rail-foot { margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.rail-tip { font-size: 11.5px; color: var(--muted); line-height: 1.65; }
+.rail-tip b { color: var(--ink-2); font-weight: 600; }
+
+.completeness {
+  display: flex; align-items: center; gap: 12px;
+  background: #fff; border: 1px solid var(--line); border-radius: 13px;
+  padding: 12px; margin-bottom: 10px;
+}
+.ring {
+  --p: 0;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: conic-gradient(var(--brand) calc(var(--p) * 1%), #e6eef0 0);
+  display: grid; place-items: center; flex: none;
+}
+.ring::after {
+  content: ""; width: 40px; height: 40px; border-radius: 50%; background: #fff;
+}
+.ring-wrap { position: relative; width: 52px; height: 52px; flex: none; }
+.ring-wrap .ring { position: absolute; inset: 0; }
+.ring-val {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; color: var(--brand-deep);
+}
+.comp-title { font-size: 12.5px; font-weight: 650; }
+.comp-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
+/* ---------- 主表单区 ---------- */
+
+.form-inner { max-width: 800px; margin: 0 auto; padding: 30px 34px 140px; }
+
+.section-head { margin-bottom: 8px; }
+.eyebrow {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 1px;
+  color: var(--brand); text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.eyebrow .line { height: 1px; flex: 1; background: linear-gradient(90deg, #cfe2e5, transparent); }
+.section-title { font-size: 25px; font-weight: 700; letter-spacing: -.2px; line-height: 1.3; }
+.section-desc { font-size: 13px; color: var(--muted); margin-top: 7px; line-height: 1.7; }
+
+.block { margin-top: 26px; }
+.block-head {
+  display: flex; align-items: center; gap: 9px;
+  margin-bottom: 4px;
+}
+.block-title { font-size: 13px; font-weight: 700; color: var(--ink-2); letter-spacing: .3px; }
+.block-title .idx {
+  display: inline-block; min-width: 18px; height: 18px; line-height: 18px;
+  text-align: center; border-radius: 5px; background: var(--brand-soft);
+  color: var(--brand); font-size: 10.5px; margin-right: 6px; vertical-align: 1px;
+}
+
+.q {
+  padding: 15px 0 16px;
+  border-bottom: 1px solid var(--line-soft);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+.q:last-child { border-bottom: 0; }
+.q.inline { grid-template-columns: minmax(150px, 250px) 1fr; align-items: center; gap: 16px; }
+.q-head { min-width: 0; }
+.q-label { font-size: 14px; font-weight: 600; line-height: 1.5; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.q-label .req { color: #d97706; font-weight: 700; font-size: 13px; }
+.q-label .tag {
+  font-size: 10px; font-weight: 600; letter-spacing: .4px;
+  color: #7c9298; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px;
+}
+.why { font-size: 12px; color: #849ca1; margin-top: 4px; line-height: 1.6; }
+.why::before { content: "为什么问 · "; color: #a9bcc0; }
+
+.posnote {
+  margin-top: 9px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #7c4a03;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: 9px;
+  padding: 8px 11px;
+}
+.posnote b { font-weight: 650; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1px solid #d6e2e5;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.3;
+  transition: all .12s;
+}
+.chip:hover { border-color: #a9c4c9; background: #fbfdfd; }
+.chip.on {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(13, 116, 144, .18);
+}
+.chip.on.warnchip { background: #b45309; border-color: #b45309; }
+.chip .dot { width: 5px; height: 5px; border-radius: 50%; background: #c3d4d7; }
+.chip.on .dot { background: rgba(255, 255, 255, .8); }
+
+.num-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.num-wrap input[type="number"], .num-wrap input[type="text"] {
+  height: 38px;
+  width: 96px;
+  border: 1px solid #d6e2e5;
+  border-radius: 9px;
+  padding: 0 11px;
+  background: #fff;
+  outline: none;
+  font-size: 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.num-wrap input:focus, .text-input:focus, .text-area:focus, select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(13, 116, 144, .1);
+}
+.num-wrap .unit { font-size: 13px; color: var(--muted); }
+.num-wrap input[type="number"] { -moz-appearance: textfield; }
+.num-wrap input::-webkit-outer-spin-button,
+.num-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+select {
+  height: 38px;
+  border: 1px solid #d6e2e5;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 30px 0 11px;
+  outline: none;
+  font-size: 13.5px;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b979d' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  max-width: 100%;
+}
+
+.text-input, .text-area {
+  width: 100%;
+  border: 1px solid #d6e2e5;
+  border-radius: 9px;
+  background: #fff;
+  padding: 9px 11px;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.55;
+  transition: border-color .15s, box-shadow .15s;
+}
+.text-area { resize: vertical; min-height: 74px; }
+.text-input::placeholder, .text-area::placeholder { color: #a8bdc1; }
+
+.duration { display: flex; gap: 8px; align-items: center; }
+.duration input { width: 76px !important; }
+.duration select { width: 74px; }
+
+/* 评分表 */
+.score-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.score-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.score-row:last-child { border-bottom: 0; }
+.score-row .sr-label { font-size: 13px; line-height: 1.5; }
+.score-row .sr-label em { font-style: normal; color: var(--muted); font-size: 11.5px; display: block; }
+.score-row select { width: 100%; height: 34px; font-size: 12.5px; }
+.score-total {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 14px;
+  background: var(--brand-softer);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.score-total b { font-size: 19px; color: var(--brand-deep); }
+.score-badge {
+  font-size: 11.5px; padding: 2px 8px; border-radius: 99px;
+  background: #fff; border: 1px solid var(--line); color: var(--ink-2);
+}
+
+/* ---------- 右侧：记录草稿 ---------- */
+
+.side-head { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; }
+.side-title { font-size: 13px; font-weight: 700; letter-spacing: .5px; }
+.side-title span { color: var(--muted); font-weight: 500; }
+.side-head .spacer { flex: 1; }
+
+.flag {
+  border-radius: 11px;
+  border: 1px solid var(--warn-line);
+  background: var(--warn-bg);
+  padding: 10px 12px;
+  margin-bottom: 9px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #7a4a06;
+}
+.flag.danger { background: var(--danger-bg); border-color: var(--danger-line); color: #8f241c; }
+.flag.info { background: var(--brand-softer); border-color: #cfe6e9; color: #175d6d; }
+.flag-title { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; margin-bottom: 2px; }
+.flag-title svg { width: 14px; height: 14px; flex: none; }
+
+.gap-card {
+  border: 1px dashed #c8dadd;
+  background: #fff;
+  border-radius: 11px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.gap-card .gap-title { font-weight: 650; color: var(--brand-deep); margin-bottom: 3px; }
+.gap-card .gap-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.gap-btn {
+  font-size: 11.5px; padding: 3px 9px; border-radius: 99px;
+  border: 1px solid #cfe0e3; background: #fff; color: var(--brand-deep);
+}
+.gap-btn:hover { background: var(--brand-soft); }
+
+.paper {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  padding: 18px 18px 20px;
+  font-size: 13px;
+  line-height: 1.85;
+  color: #213d44;
+}
+.paper .p-title {
+  font-size: 15px; font-weight: 700; text-align: center; letter-spacing: 2px;
+  color: var(--ink); padding-bottom: 10px; border-bottom: 1px solid var(--line-soft); margin-bottom: 12px;
+}
+.paper .p-meta {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px;
+  font-size: 11.5px; color: var(--ink-2); margin-bottom: 12px;
+  padding-bottom: 10px; border-bottom: 1px dashed var(--line);
+}
+.paper .p-sec { margin-bottom: 10px; }
+.paper .p-sec h5 {
+  margin: 0 0 3px; font-size: 12px; font-weight: 700; color: var(--brand-deep);
+  letter-spacing: .5px;
+}
+.paper .p-sec p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.paper .p-sec p.empty { color: #a8bdc1; font-style: normal; }
+.paper .p-placeholder { color: #b3c6ca; }
+
+.side-foot { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.side-note { font-size: 11px; color: #93aaaf; line-height: 1.6; margin-top: 4px; }
+
+/* ---------- 底部导航（表单内） ---------- */
+
+.pager {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line);
+}
+.pager .hint { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 1400px) {
+  .sm-name { display: none; }
+  .sm-short { display: block; }
+}
+@media (max-width: 1180px) {
+  .step-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sm-name { display: block; }
+  .sm-short { display: none; }
+}
+@media (max-width: 980px) {
+  .step-map { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ---------- 一页纸速查 ---------- */
+
+.qr-page { padding: 2px 0 4px; }
+.qr-flow {
+  list-style: none; margin: 0 0 16px; padding: 0;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px;
+}
+.qr-step {
+  position: relative;
+  background: #f7fbfb;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 11px 11px;
+}
+.qr-n {
+  display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--brand); color: #fff;
+  font-size: 12px; font-weight: 700;
+  margin-bottom: 8px;
+}
+.qr-step b { display: block; font-size: 13px; color: var(--ink); }
+.qr-step .qr-d { display: block; font-size: 11px; line-height: 1.5; color: var(--muted); margin-top: 3px; }
+.qr-step:not(:last-child)::after {
+  content: "›"; position: absolute; right: -16px; top: 50%;
+  transform: translateY(-50%);
+  color: #a9c2c7; font-size: 20px; font-weight: 600; line-height: 1;
+}
+.qr-facts { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.qr-facts span {
+  font-size: 11.5px; color: var(--brand-deep);
+  background: var(--brand-softer);
+  border: 1px solid #d7e8eb; border-radius: 999px;
+  padding: 4px 10px;
+}
+.qr-note {
+  margin: 0; padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 11.5px; line-height: 1.7; color: var(--muted);
+}
+.modal.qr-modal { width: min(760px, calc(100vw - 32px)); }
+
+@media (max-width: 700px) {
+  .qr-flow { grid-template-columns: 1fr; gap: 10px; }
+  .qr-step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
+  .qr-n { flex: none; margin-bottom: 0; }
+  .qr-step:not(:last-child)::after {
+    content: "↓"; right: auto; left: 24px; top: auto; bottom: -13px;
+    transform: none; font-size: 13px;
+  }
+}
+
+/* ---------- 弹窗 ---------- */
+
+.modal-root { position: fixed; inset: 0; z-index: 80; display: none; }
+.modal-root.open { display: block; }
+.modal-bg { position: absolute; inset: 0; background: rgba(12, 34, 40, .42); backdrop-filter: blur(2px); }
+.modal {
+  position: relative;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  margin: 6vh auto 0;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(9, 33, 40, .28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: pop .16s ease-out;
+}
+@keyframes pop { from { transform: translateY(6px) scale(.99); opacity: .6; } to { transform: none; opacity: 1; } }
+.modal-head { padding: 18px 20px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line-soft); }
+.modal-head h3 { font-size: 16px; font-weight: 700; }
+.modal-head .spacer { flex: 1; }
+.modal-body { padding: 18px 20px; overflow-y: auto; }
+.modal-foot { padding: 12px 20px 18px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--line-soft); }
+.x-btn { width: 30px; height: 30px; border-radius: 8px; border: 0; background: #f1f6f7; display: grid; place-items: center; color: #5e7a80; }
+.x-btn:hover { background: #e7eff0; }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 650; color: var(--ink-2); margin-bottom: 6px; }
+.field .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+.patient-list { display: flex; flex-direction: column; gap: 7px; }
+.pl-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fff; text-align: left; width: 100%;
+}
+.pl-item:hover { border-color: #b7cdd1; background: #fbfdfd; }
+.pl-item.on { border-color: var(--brand); background: var(--brand-softer); }
+.pl-avatar {
+  width: 34px; height: 34px; border-radius: 9px; background: var(--brand-soft);
+  color: var(--brand-deep); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none;
+}
+.pl-name { display: block; font-weight: 650; font-size: 13.5px; }
+.pl-meta { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.pl-right { margin-left: auto; font-size: 11px; color: #9db4b8; text-align: right; }
+
+.disease-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dz-item {
+  text-align: left; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px;
+  background: #fff; transition: all .13s;
+}
+.dz-item:hover { border-color: #b7cdd1; background: #fbfdfd; }
+.dz-item.on { border-color: var(--brand); background: var(--brand-softer); box-shadow: inset 0 0 0 1px var(--brand); }
+.dz-name { font-size: 13.5px; font-weight: 650; line-height: 1.4; }
+.dz-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.dz-group { font-size: 11px; color: #8aa4a9; letter-spacing: 1px; font-weight: 700; margin: 12px 0 7px; }
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translate(-50%, 16px);
+  background: #10313a;
+  color: #fff;
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+  opacity: 0;
+  pointer-events: none;
+  transition: all .22s;
+  z-index: 120;
+  max-width: min(90vw, 480px);
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 移动端 ---------- */
+
+.mobilebar { display: none; }
+.narrow-only { display: none; }
+
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: 220px minmax(0, 1fr) 360px; }
+  .form-inner { padding: 26px 26px 130px; }
+}
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .rail, .side {
+    display: none;
+    position: fixed;
+    top: 56px; bottom: 0; left: 0;
+    z-index: 36;
+    background: #fff;
+    box-shadow: 0 0 40px rgba(9, 33, 40, .18);
+    padding: 18px 16px 90px;
+    overflow-y: auto;
+  }
+  .rail { width: min(340px, 88vw); background: #f7fbfb; }
+  .rail.open, .side.open { display: block; }
+  .side { width: 100%; }
+  .form-col { padding-bottom: 72px; }
+  .narrow-only { display: inline-flex; }
+  .mobilebar {
+    display: flex;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .mb-btn {
+    flex: 1; border: 0; background: transparent; padding: 7px 4px;
+    font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column;
+    align-items: center; gap: 3px; border-radius: 9px;
+  }
+  .mb-btn.on { color: var(--brand); background: var(--brand-softer); font-weight: 650; }
+  .mb-btn svg { width: 19px; height: 19px; }
+  .topbar { padding: 0 12px; gap: 10px; height: 56px; }
+  .brand-sub { display: none; }
+  .patient-pill .pp-meta { max-width: 96px; }
+  .form-inner { padding: 20px 16px 40px; }
+  .section-title { font-size: 21px; }
+  .q.inline { grid-template-columns: 1fr; gap: 9px; }
+  .score-row { grid-template-columns: 1fr; gap: 7px; }
+  .paper .p-meta { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 560px) {
+  .brand-text .brand-name { font-size: 14px; }
+  .topbar .desktop-only { display: none; }
+  .topbar { gap: 7px; }
+  .patient-pill { max-width: 46vw; }
+}
+
+/* 侧栏在移动端为抽屉 */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cbdadd; border-radius: 8px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #b3c7cb; background-clip: padding-box; border: 3px solid transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 补充组件 ---------- */
+
+.badge-dz {
+  font-size: 10px; font-weight: 700; letter-spacing: .4px;
+  color: var(--brand-deep); background: var(--brand-soft);
+  border-radius: 5px; padding: 2px 6px; white-space: nowrap;
+}
+
+.vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.vital { display: flex; align-items: center; gap: 5px; }
+.vital label { font-size: 12px; font-weight: 700; color: var(--ink-2); width: 20px; flex: none; }
+.vital input { height: 36px; padding: 0 8px; font-size: 13px; }
+.vital .unit { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+.quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.quick {
+  border: 1px dashed #c6d9dc;
+  background: #fbfdfd;
+  color: var(--brand-deep);
+  border-radius: 7px;
+  font-size: 11.5px;
+  padding: 4px 9px;
+  line-height: 1.4;
+  text-align: left;
+  max-width: 100%;
+}
+.quick:hover { background: var(--brand-soft); border-color: #a9c9ce; }
+.quick::before { content: "＋ "; opacity: .55; }
+
+.empty-state {
+  max-width: 520px;
+  margin: 9vh auto 0;
+  text-align: center;
+  padding: 36px 28px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.es-icon {
+  width: 54px; height: 54px; border-radius: 15px;
+  background: var(--brand-soft); color: var(--brand);
+  display: grid; place-items: center; margin: 0 auto 16px;
+}
+.es-icon svg { width: 27px; height: 27px; }
+.empty-state h2 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+.empty-state p { font-size: 13px; color: var(--muted); line-height: 1.8; }
+.es-actions { display: flex; gap: 10px; justify-content: center; margin: 20px 0 14px; }
+.es-note { font-size: 11.5px; color: #9db4b8; }
+
+@keyframes flashBg {
+  0% { background: #fff7e0; box-shadow: 0 0 0 2px #f0d49a inset; }
+  100% { background: transparent; box-shadow: none; }
+}
+.q.flash { animation: flashBg 1.6s ease-out; border-radius: 8px; }
+
+.pl-del { color: #b42318; font-size: 11px; }
+.pl-del:hover { text-decoration: underline; }
+
+.side-inner { display: block; }
+
+@media (max-width: 560px) {
+  .vitals-grid { grid-template-columns: 1fr 1fr; }
+  .empty-state { margin: 4vh 8px 0; padding: 26px 18px; }
+  .es-actions { flex-direction: column; }
+}
+
+@media (max-width: 560px) {
+  .brand-text { display: none; }
+  .topbar { gap: 7px; padding: 0 10px; }
+  .topbar .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+  .patient-pill { flex: 1; min-width: 0; max-width: none; overflow: hidden; }
+  .patient-pill .pp-main { min-width: 0; overflow: hidden; }
+  .pp-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp-meta { overflow: hidden; text-overflow: ellipsis; }
+  .save-state { display: none; }
+  #btnCopy { display: none; }
+  .toast { bottom: 84px; }
+}
+
+@media (max-width: 640px) {
+  .rail { width: 100%; }
+}
+@media (max-width: 560px) {
+  .top-spacer { display: none; }
+  .badge-dz { display: none; }
+}
+
+@media (max-width: 560px) {
+  .pp-bed { display: none; }
+  .pp-name { flex: 0 1 auto; }
+  .pp-meta { flex: 0 0 auto; }
+}
+
+.paper .p-sec p + p { margin-top: 3px; }
+.paper .p-sec p b { font-weight: 700; color: var(--ink); }
+.auto-note { font-size: 12px; color: #849ca1; margin: 2px 0 5px; }
+
+/* 移动端提示折叠 */
+.alert-summary { margin-bottom: 10px; }
+.alert-toggle {
+  display: none;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #f0d49a;
+  background: #fff8e8;
+  color: #7a4a06;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-align: left;
+}
+.alert-toggle .icon { width: 15px; height: 15px; }
+.alert-toggle .at-act { margin-left: auto; font-weight: 500; color: #9a6a1f; }
+.alert-summary.open .alert-toggle { border-color: var(--line); background: #fff; }
+@media (max-width: 980px) {
+  .alert-toggle { display: flex; }
+  .alert-body { display: none; }
+  .alert-summary.open .alert-body { display: block; margin-top: 9px; }
+}
+
+.comp-sub a { color: var(--brand); text-decoration: none; }
+.comp-sub a:hover { text-decoration: underline; }
+.miss-group { margin-bottom: 14px; }
+.miss-sec { font-size: 11.5px; font-weight: 700; color: #8aa4a9; letter-spacing: .5px; margin-bottom: 5px; }
+.miss-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 12px; margin-bottom: 5px;
+  border: 1px solid var(--line); border-radius: 9px; background: #fff;
+  font-size: 13px; text-align: left;
+}
+.miss-item:hover { border-color: #b7cdd1; background: #fbfdfd; }
+.miss-go { margin-left: auto; font-size: 11.5px; color: var(--brand); white-space: nowrap; }
+
+.comp-link { display: inline-block; margin-top: 2px; font-size: 11.5px; color: var(--brand); text-decoration: none; white-space: nowrap; }
+.comp-link:hover { text-decoration: underline; }
+
+
+/* ---------- 既往资料照片 ---------- */
+.photo-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 11px 0 4px; }
+.photo-add { height: 36px; }
+.photo-add .icon { width: 15px; height: 15px; }
+.photo-count { font-size: 12px; color: var(--muted); }
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.photo-thumb {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 0;
+  background: #fff;
+  cursor: zoom-in;
+}
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-thumb span {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: rgba(8, 26, 31, .62);
+  color: #fff; font-size: 10px; line-height: 1.3;
+  padding: 3px 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.photo-thumb:hover { border-color: var(--brand); }
+.photo-empty {
+  margin: 10px 0 8px;
+  padding: 14px;
+  border: 1px dashed #c8dadd;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #93aaaf;
+  text-align: center;
+}
+.photo-inline { margin-top: 8px; }
+.photo-mini {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px dashed #c6d9dc;
+  background: #fbfdfd;
+  color: var(--brand-deep);
+  border-radius: 8px;
+  font-size: 11.5px;
+  padding: 5px 9px;
+}
+.photo-mini:hover { background: var(--brand-soft); border-color: #a9c9ce; }
+.photo-mini .icon { width: 13px; height: 13px; }
+.photo-view { background: #0b1a1e; border-radius: 10px; padding: 6px; }
+.photo-view img { width: 100%; max-height: 58vh; object-fit: contain; display: block; border-radius: 6px; }
+.photo-meta { margin-top: 9px; font-size: 12px; color: var(--muted); text-align: center; }
+
+@media (max-width: 560px) {
+  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* ---------- 批量导出 ---------- */
+.bx-intro { font-size: 12.5px; color: var(--ink-2); line-height: 1.75; margin-bottom: 10px; }
+.bx-all {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; margin-bottom: 8px;
+  border-radius: 9px; background: var(--brand-softer);
+  font-size: 12.5px; font-weight: 650; color: var(--ink-2);
+  cursor: pointer;
+}
+.bx-all input, .bx-item input { width: 17px; height: 17px; accent-color: var(--brand); flex: none; }
+.bx-list { max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.bx-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  background: #fff;
+}
+.bx-item:hover { border-color: #b7cdd1; background: #fbfdfd; }
+.bx-item input { margin-top: 2px; }
+.bx-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bx-main b { font-size: 13.5px; font-weight: 650; }
+.bx-main span { font-size: 11.5px; color: var(--muted); }
+.bx-file { font-size: 10px; color: #93aaaf; margin-left: auto; text-align: right; max-width: 45%; word-break: break-all; }
+.bx-note { margin-top: 10px; font-size: 11px; color: #93aaaf; line-height: 1.6; }
+
+/* ---------- 病历检索 ---------- */
+.search-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #fff;
+  padding-bottom: 8px;
+}
+.date-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.date-input { width: 152px; flex: none; height: 36px; }
+.df-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.df-chip {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.df-chip:hover { border-color: #a9c4c9; background: #fbfdfd; }
+.df-chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pl-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 2px 10px;
+}
+.pl-group { margin-bottom: 12px; }
+.pl-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 4px 2px 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #dce7e9;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  color: #6b878d;
+}
+.pl-group-head span:last-child { font-weight: 500; color: #9db4b8; }
+.pl-empty {
+  padding: 46px 14px;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.pl-empty b { font-size: 15px; color: var(--ink-2); }
+.bx-split {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  padding: 7px 10px;
+  border: 1px dashed #d6e2e5;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.bx-split input { width: 17px; height: 17px; accent-color: var(--brand); }
+
+</style>
+<style>
+[hidden] { display: none !important; }
+
+/* 病历检索（独立只读工具） */
+
+body.search-app { background: var(--bg); }
+
+body.search-app .topbar { height: 62px; }
+
+.source-badge {
+  font-size: 11.5px;
+  font-weight: 650;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #eef8f1;
+  color: #157347;
+  border: 1px solid #cfe8d8;
+  white-space: nowrap;
+}
+.source-badge.import {
+  background: #fff8e8;
+  color: #a15c07;
+  border-color: #f0d49a;
+}
+.source-badge.none {
+  background: #f1f6f7;
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+.search-page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+.search-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.search-hero h1 { font-size: 27px; font-weight: 700; letter-spacing: -.3px; }
+.search-hero p { font-size: 13px; color: var(--muted); line-height: 1.75; margin-top: 6px; max-width: 560px; }
+.search-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.search-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+}
+.search-input { height: 46px; font-size: 15px; }
+.search-panel .date-filter { margin-top: 10px; }
+.search-panel .date-input { height: 42px; }
+.search-panel .df-chip { height: 42px; }
+
+.search-app .pl-summary { margin: 4px 2px 10px; }
+
+.search-app .pl-group { margin-bottom: 16px; }
+.search-app .pl-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 5px 2px 7px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #dce7e9;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  color: #6b878d;
+}
+.search-app .pl-group-head span:last-child { font-weight: 500; color: #9db4b8; }
+
+.search-app .pl-item { width: 100%; margin-bottom: 6px; }
+.search-app .pl-right { white-space: nowrap; color: #9db4b8; }
+
+.search-empty {
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.search-empty b { font-size: 17px; color: var(--ink-2); }
+.search-empty .btn { margin-top: 8px; }
+
+.search-foot {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+  color: #93aaaf;
+  line-height: 1.7;
+}
+
+/* 记录查看 */
+.search-app .modal.viewer-modal { width: min(780px, calc(100vw - 32px)); }
+.viewer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.viewer-head b { font-size: 15px; }
+.viewer-head span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.viewer-meta { font-size: 11.5px; color: var(--muted); text-align: right; line-height: 1.7; white-space: nowrap; }
+.record-view {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: #213d44;
+  max-height: 58vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.viewer-missing {
+  padding: 22px 16px;
+  border: 1px dashed #f0d49a;
+  background: #fff8e8;
+  color: #7a4a06;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.search-app .modal-foot .btn { min-width: 92px; }
+
+@media (max-width: 640px) {
+  body.search-app .topbar { height: 56px; padding: 0 12px; gap: 8px; }
+  body.search-app .brand-sub { display: none; }
+  body.search-app .brand-text { display: block !important; }
+  body.search-app .brand-name { font-size: 14px; white-space: nowrap; }
+  .source-badge { font-size: 10.5px; padding: 4px 8px; }
+  .search-page { padding: 18px 14px 52px; }
+  .search-hero { display: block; }
+  .search-hero h1 { font-size: 23px; }
+  .search-hero p { font-size: 12.5px; }
+  .search-actions { margin-top: 12px; }
+  .search-actions .btn { flex: 1; }
+  .search-panel { padding: 12px; }
+  .search-panel .date-filter { gap: 8px; }
+  .search-panel .date-input { width: 100%; flex: 1 1 100%; }
+  .search-panel .df-chips { width: 100%; }
+  .search-panel .df-chip { flex: 1; }
+  .viewer-head { display: block; }
+  .viewer-meta { text-align: left; margin-top: 6px; white-space: normal; }
+  .record-view { max-height: 56vh; }
+  .search-app .modal,
+  .search-app .modal.viewer-modal { width: 100%; height: 100%; max-height: none; margin: 0; border-radius: 0; }
+  .search-app .modal-head { padding-top: calc(14px + env(safe-area-inset-top)); }
+  .search-app .modal-body { flex: 1; padding: 14px 16px 100px; }
+  .search-app .modal-foot {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--line-soft);
+    flex-wrap: wrap;
+  }
+  .search-app .modal-foot .btn { flex: 1; }
+}
+
+</style>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="病历检索">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="stylesheet" href="hostfoot.css">
+</head>
+<body class="search-app">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">泌尿外科病历检索</div>
+      <div class="brand-sub">只读 · 离线 · 本机数据</div>
+    </div>
+  </div>
+  <div class="top-spacer"></div>
+  <span class="source-badge" id="sourceBadge">读取中…</span>
+</header>
+
+<main class="search-page">
+  <div class="search-hero">
+    <div>
+      <h1>病历检索</h1>
+      <p>按姓名、住院号、床号或病种查找；选择入院日期可查看某一天的全部记录。本工具只读，不修改书写工具的数据。</p>
+    </div>
+    <div class="search-actions">
+      <button class="btn" id="btnLive" hidden>切回实时数据</button>
+      <button class="btn" id="btnRefresh">刷新</button>
+      <button class="btn primary" id="btnImport">导入备份</button>
+    </div>
+  </div>
+
+  <div class="search-panel">
+    <input class="text-input search-input" id="q" placeholder="姓名 / 住院号 / 床号 / 病种" autocomplete="off">
+    <div class="date-filter">
+      <input type="date" id="date" class="text-input date-input" aria-label="按入院日期筛选">
+      <div class="df-chips">
+        <button type="button" class="df-chip" data-day="today">今天</button>
+        <button type="button" class="df-chip" data-day="yesterday">昨天</button>
+        <button type="button" class="df-chip" data-day="">全部</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pl-summary" id="summary"></div>
+  <div id="groups"></div>
+
+  <div class="search-empty" id="empty" hidden>
+    <b>没有可检索的记录</b>
+    <span>请先在书写工具中建立患者；或在下方导入书写工具导出的 JSON 备份。</span>
+    <button class="btn primary" data-import="1">导入备份</button>
+  </div>
+
+  <div class="search-foot">只读检索工具。新增、修改、照片请回到「病历助手」；数据不联网，换设备请导入 JSON 备份。</div>
+</main>
+
+<div class="modal-root" id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+/* ==========================================================================
+   病种模板 · 公共结构与排尿功能障碍
+   内容依据：《中国泌尿外科和男科疾病诊断治疗指南》（2022版）、
+   《病历书写基本规范》（2010）入院记录要求，结合泌尿外科临床问诊习惯整理。
+   注：模板用于提示问诊要点与规范表述，不构成诊疗建议。
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var DISEASES = window.URO_DISEASES = window.URO_DISEASES || [];
+
+  function fd(d) {
+    if (!d || d.v === '' || d.v == null) return '';
+    return String(d.v) + (d.u || '年');
+  }
+  function o(v, p) { return { v: v, p: p === undefined ? v : p }; }
+  function opt(v, p, extra) {
+    var x = { v: v, p: p === undefined ? v : p };
+    if (extra) for (var k in extra) x[k] = extra[k];
+    return x;
+  }
+
+  /* ---------------- 评分表 ---------------- */
+
+  window.URO_SCORES = {
+    ipss: [
+      { k: 'q1', label: '排尿不尽感', sub: '过去一个月，排尿后仍感觉膀胱没有排空', opts: ['没有', '5次中少于1次', '少于半数', '约半数', '多于半数', '几乎每次'] },
+      { k: 'q2', label: '尿频', sub: '排尿后不到2小时又要排尿', opts: ['没有', '1次', '2次', '3次', '4次', '5次及以上'] },
+      { k: 'q3', label: '排尿中断', sub: '排尿过程中尿流中断', opts: ['没有', '5次中少于1次', '少于半数', '约半数', '多于半数', '几乎每次'] },
+      { k: 'q4', label: '尿急', sub: '难以憋尿', opts: ['没有', '5次中少于1次', '少于半数', '约半数', '多于半数', '几乎每次'] },
+      { k: 'q5', label: '尿线变细', sub: '尿流变细、无力', opts: ['没有', '5次中少于1次', '少于半数', '约半数', '多于半数', '几乎每次'] },
+      { k: 'q6', label: '需用力排尿', sub: '需要用力才能开始排尿', opts: ['没有', '5次中少于1次', '少于半数', '约半数', '多于半数', '几乎每次'] },
+      { k: 'q7', label: '夜尿次数', sub: '夜间起夜排尿', opts: ['没有', '1次', '2次', '3次', '4次', '5次及以上'] },
+      { k: 'qol', label: '生活质量（QoL）', sub: '目前的排尿情况对生活的影响', opts: ['很好', '好', '多数满意', '满意/不满意各半', '多数不满意', '不愉快', '很糟'] }
+    ]
+  };
+
+  /* ---------------- 公共段落 ---------------- */
+
+  var SHARED = window.URO_SHARED = {
+    past: function (extra) {
+      function has(a, key, val) { return Array.isArray(a[key]) && a[key].indexOf(val) >= 0; }
+      return {
+        id: 'past',
+        title: '既往史',
+        desc: '慢性病要写到“病程—用药—控制情况—并发症”，药盒/处方可拍照留存；抗栓药、过敏与手术史直接决定围手术期安全。',
+        sep: '，',
+        blockSep: '。',
+        blocks: [
+          {
+            title: '慢性病史',
+            lead: '既往',
+            items: [
+              {
+                id: 'past_chronic', type: 'multi', label: '慢性病史', req: true,
+                why: '先勾选病种，下面会自动展开对应的详细追问',
+                opts: [
+                  o('高血压'), o('糖尿病'), o('冠心病'), o('脑血管病'), o('慢性肾病'),
+                  o('慢性肝病'), o('慢性阻塞性肺疾病'), o('结核病'), o('肿瘤病史'),
+                  o('其他慢性病'),
+                  o('否认高血压、糖尿病等慢性病史', '无高血压、糖尿病等慢性病史')
+                ]
+              }
+            ]
+          },
+          {
+            title: '高血压',
+            lead: '高血压：',
+            when: function (a) { return has(a, 'past_chronic', '高血压'); },
+            items: [
+              { id: 'htn_years', type: 'num', label: '高血压病程', unit: '年', req: true, p: '病程{v}年',
+                why: '病程越长，靶器官损害与围手术期风险越高', ph: '10' },
+              { id: 'htn_max', type: 'text', label: '最高血压', req: true, p: '最高血压{v}', ph: '180/100mmHg',
+                why: '最高血压帮助判断分级与既往是否达标' },
+              { id: 'htn_meds', type: 'text', label: '目前降压药（药名、剂量、频次）', req: true, photo: '高血压用药',
+                why: '具体到药名与剂量，围手术期可能需要调整',
+                p: '长期服用{v}',
+                ph: '氨氯地平 5mg 每日1次；缬沙坦 80mg 每日1次',
+                quickAppend: true,
+                quick: ['氨氯地平 5mg 每日1次', '缬沙坦 80mg 每日1次', '硝苯地平控释片 30mg 每日1次', '美托洛尔缓释片 47.5mg 每日1次'] },
+              { id: 'htn_adherence', type: 'choice', label: '服药依从性',
+                why: '间断服药是血压波动和术前风险的重要原因',
+                opts: [o('规律', '服药规律'), o('间断', '间断服药'), o('未规律服药', '未规律服药'), o('未治疗', '未治疗')] },
+              { id: 'htn_home', type: 'text', label: '家庭/最近血压', ph: '家庭血压 130/80mmHg；最近 145/90mmHg',
+                why: '家庭血压比诊室血压更能反映真实控制水平' },
+              { id: 'htn_control', type: 'choice', label: '血压控制情况', req: true,
+                why: '控制不佳者需术前请心内科评估',
+                opts: [o('达标', '血压控制达标'), o('未达标', '血压控制未达标'), o('波动大', '血压波动大'), o('不详', '控制情况不详')] },
+              { id: 'htn_comp', type: 'multi', label: '靶器官损害/并发症',
+                why: '合并心、脑、肾损害会显著增加麻醉与手术风险',
+                opts: [o('冠心病'), o('心力衰竭'), o('脑卒中'), o('肾功能损害'), o('视网膜病变'), o('无', '无靶器官损害')] }
+            ]
+          },
+          {
+            title: '糖尿病',
+            lead: '糖尿病：',
+            when: function (a) { return has(a, 'past_chronic', '糖尿病'); },
+            items: [
+              { id: 'dm_type', type: 'choice', label: '糖尿病类型', req: true,
+                why: '1型与2型的围手术期管理不同',
+                opts: [o('1型'), o('2型'), o('妊娠期'), o('其他')] },
+              { id: 'dm_years', type: 'num', label: '糖尿病病程', unit: '年', req: true, p: '病程{v}年' },
+              { id: 'dm_hba1c', type: 'num', label: '最近 HbA1c', unit: '%', p: '最近HbA1c {v}%',
+                why: 'HbA1c 反映近 3 个月血糖控制，>8% 需术前优化', ph: '7.2' },
+              { id: 'dm_meds', type: 'text', label: '降糖方案（药名、剂量/胰岛素剂量）', req: true, photo: '糖尿病用药',
+                why: '口服药与胰岛素在禁食期间的处理不同', p: '使用{v}',
+                ph: '二甲双胍 0.5g 每日2次；甘精胰岛素 12U 每晚',
+                quickAppend: true,
+                quick: ['二甲双胍 0.5g 每日2次', '达格列净 10mg 每日1次', '格列美脲 2mg 每日1次', '甘精胰岛素 12U 每晚'] },
+              { id: 'dm_control', type: 'choice', label: '血糖控制情况', req: true,
+                why: '控制不佳增加感染、切口愈合不良风险',
+                opts: [o('达标', '血糖控制达标'), o('未达标', '血糖控制未达标'), o('波动大', '血糖波动大'), o('不详', '控制情况不详')] },
+              { id: 'dm_comp', type: 'multi', label: '糖尿病并发症',
+                why: '肾病、神经病变、足病影响用药与手术方式',
+                opts: [o('糖尿病肾病'), o('视网膜病变'), o('周围神经病变'), o('糖尿病足'), o('无', '无糖尿病并发症')] }
+            ]
+          },
+          {
+            title: '冠心病',
+            lead: '冠心病：',
+            when: function (a) { return has(a, 'past_chronic', '冠心病'); },
+            items: [
+              { id: 'chd_years', type: 'num', label: '冠心病病程', unit: '年', req: true, p: '病程{v}年' },
+              { id: 'chd_type', type: 'multi', label: '分型/血运重建史',
+                why: 'PCI/CABG 术后抗血小板方案影响手术时机',
+                opts: [o('稳定型心绞痛'), o('急性冠脉综合征'), o('PCI术后'), o('CABG术后'), opt('无症状', '无症状', { sentinel: false })] },
+              { id: 'chd_meds', type: 'text', label: '心血管用药（药名、剂量）', req: true, photo: '冠心病用药',
+                why: '抗血小板药、他汀、β受体阻滞剂需围手术期管理', p: '长期服用{v}',
+                ph: '阿司匹林 100mg 每日1次；阿托伐他汀 20mg 每晚1次',
+                quickAppend: true,
+                quick: ['阿司匹林 100mg 每日1次', '氯吡格雷 75mg 每日1次', '阿托伐他汀 20mg 每晚1次', '美托洛尔 47.5mg 每日1次'] },
+              { id: 'chd_symptom', type: 'choice', label: '目前胸痛症状',
+                why: '近期频繁心绞痛需先请心内科评估',
+                opts: [o('无', '无胸痛'), o('劳力性', '劳力性胸痛'), o('静息', '静息胸痛')] },
+              { id: 'chd_nyha', type: 'choice', label: '心功能（NYHA）',
+                why: '心功能分级影响麻醉与手术耐受',
+                opts: [o('I级', '心功能I级'), o('II级', '心功能II级'), o('III级', '心功能III级'), o('IV级', '心功能IV级')] },
+              { id: 'chd_recent', type: 'text', label: '最近复查（造影/心脏彩超/BNP）', p: '最近复查：{v}', ph: '2026-10 冠脉造影：前降支支架通畅；LVEF 58%' }
+            ]
+          },
+          {
+            title: '脑血管病',
+            lead: '脑血管病：',
+            when: function (a) { return has(a, 'past_chronic', '脑血管病'); },
+            items: [
+              { id: 'cvd_type', type: 'choice', label: '类型', req: true,
+                why: '缺血与出血性卒中的抗栓策略相反',
+                opts: [o('脑梗死'), o('脑出血'), o('短暂性脑缺血发作')] },
+              { id: 'cvd_years', type: 'num', label: '病程', unit: '年', req: true, p: '病程{v}年' },
+              { id: 'cvd_seq', type: 'multi', label: '后遗症', why: '影响体位、麻醉与康复',
+                opts: [o('肢体活动障碍'), o('言语不清'), o('吞咽困难'), o('认知障碍'), o('无', '无明显后遗症')] },
+              { id: 'cvd_meds', type: 'text', label: '抗栓/二级预防用药', photo: '脑血管病用药',
+                why: '抗血小板/抗凝药需术前停用或桥接', p: '长期服用{v}',
+                ph: '阿司匹林 100mg 每日1次；阿托伐他汀 20mg 每晚1次',
+                quickAppend: true,
+                quick: ['阿司匹林 100mg 每日1次', '氯吡格雷 75mg 每日1次', '阿托伐他汀 20mg 每晚1次'] },
+              { id: 'cvd_control', type: 'text', label: '最近血压/血脂/复查', p: '最近复查：{v}', ph: '血压 135/80mmHg；LDL-C 1.8mmol/L' }
+            ]
+          },
+          {
+            title: '慢性肾病',
+            lead: '慢性肾病：',
+            when: function (a) { return has(a, 'past_chronic', '慢性肾病'); },
+            items: [
+              { id: 'ckd_cause', type: 'text', label: '病因', p: '病因：{v}', ph: '糖尿病肾病/高血压肾损害/肾小球肾炎/多囊肾/不详' },
+              { id: 'ckd_stage', type: 'choice', label: 'CKD 分期', req: true,
+                why: '分期决定造影剂、药物剂量与手术风险',
+                opts: [o('1期', 'CKD 1期'), o('2期', 'CKD 2期'), o('3a期', 'CKD 3a期'), o('3b期', 'CKD 3b期'), o('4期', 'CKD 4期'), o('5期', 'CKD 5期'), o('透析', 'CKD 5期透析')] },
+              { id: 'ckd_cr', type: 'num', label: '最近肌酐', unit: 'μmol/L', req: true, p: '最近肌酐{v}μmol/L',
+                why: '肌酐与 eGFR 是围手术期用药与补液的重要依据' },
+              { id: 'ckd_protein', type: 'choice', label: '蛋白尿',
+                why: '蛋白尿程度反映肾损害进展',
+                opts: [o('阴性', '尿蛋白阴性'), o('微量', '微量蛋白尿'), o('1+', '尿蛋白1+'), o('2+', '尿蛋白2+'), o('3+', '尿蛋白3+')] },
+              { id: 'ckd_meds', type: 'text', label: '肾病用药', photo: '肾病用药',
+                why: '注意经肾排泄药物与潜在肾毒性药物', p: '用药：{v}',
+                ph: '百令胶囊 2粒 每日3次；碳酸钙 0.6g 每日1次' },
+              { id: 'ckd_dialysis', type: 'choice', label: '透析',
+                why: '透析患者需安排术前透析与用药时间',
+                opts: [o('无', '未透析'), o('血透', '血液透析'), o('腹透', '腹膜透析')] }
+            ]
+          },
+          {
+            title: '慢性肝病',
+            lead: '慢性肝病：',
+            when: function (a) { return has(a, 'past_chronic', '慢性肝病'); },
+            items: [
+              { id: 'liver_cause', type: 'multi', label: '病因', req: true,
+                why: '病因影响传染防护、凝血与用药',
+                opts: [o('乙肝'), o('丙肝'), o('酒精性'), o('脂肪肝'), o('自身免疫性'), o('其他')] },
+              { id: 'liver_other', type: 'text', label: '其他病因（具体）',
+                when: function (a) { return has(a, 'liver_cause', '其他'); },
+                p: '其他病因：{v}', ph: '如：原发性胆汁性胆管炎' },
+              { id: 'liver_years', type: 'num', label: '病程', unit: '年', req: true, p: '病程{v}年' },
+              { id: 'liver_lft', type: 'text', label: '最近肝功能', p: '最近肝功能：{v}', ph: 'ALT 45U/L，AST 38U/L，TBIL 18μmol/L，Alb 40g/L',
+                why: '转氨酶、胆红素、白蛋白反映肝功能储备' },
+              { id: 'liver_meds', type: 'text', label: '抗病毒/保肝用药', photo: '肝病用药',
+                why: '抗病毒药不可随意停用', p: '用药：{v}',
+                ph: '恩替卡韦 0.5mg 每日1次' },
+              { id: 'liver_comp', type: 'choice', label: '并发症',
+                why: '腹水、静脉曲张、肝性脑病提示肝功能失代偿',
+                opts: [o('无', '无腹水及静脉曲张'), o('腹水', '合并腹水'), o('食管静脉曲张', '合并食管静脉曲张'), o('肝性脑病', '有肝性脑病史')] }
+            ]
+          },
+          {
+            title: '慢性阻塞性肺疾病',
+            lead: '慢性阻塞性肺疾病：',
+            when: function (a) { return has(a, 'past_chronic', '慢性阻塞性肺疾病'); },
+            items: [
+              { id: 'copd_years', type: 'num', label: '病程', unit: '年', req: true, p: '病程{v}年' },
+              { id: 'copd_gold', type: 'choice', label: 'GOLD 分级',
+                why: '分级与急性加重史决定麻醉风险',
+                opts: [o('GOLD 1级'), o('GOLD 2级'), o('GOLD 3级'), o('GOLD 4级'), o('不详')] },
+              { id: 'copd_meds', type: 'text', label: '吸入药物', req: true, photo: 'COPD用药',
+                why: '记录具体吸入装置与剂量，术前需继续使用', p: '吸入：{v}',
+                ph: '噻托溴铵 18μg 每日1次；沙美特罗/氟替卡松 1吸 每日2次',
+                quickAppend: true,
+                quick: ['噻托溴铵 18μg 每日1次', '沙美特罗/氟替卡松 1吸 每日2次', '布地奈德/福莫特罗 1吸 每日2次'] },
+              { id: 'copd_exac', type: 'num', label: '年急性加重次数', unit: '次/年', p: '每年急性加重{v}次' },
+              { id: 'copd_o2', type: 'choice', label: '家庭氧疗', why: '长期氧疗提示重度低氧',
+                opts: [o('无'), o('有', '家庭氧疗')] },
+              { id: 'copd_pft', type: 'text', label: '最近肺功能', p: '最近肺功能：{v}', ph: 'FEV1 52%pred，FEV1/FVC 0.58' }
+            ]
+          },
+          {
+            title: '结核病',
+            lead: '结核病：',
+            when: function (a) { return has(a, 'past_chronic', '结核病'); },
+            items: [
+              { id: 'tb_site', type: 'choice', label: '部位', req: true,
+                why: '肾结核、肺结核的围手术期管理不同',
+                opts: [o('肺结核'), o('肾结核'), o('结核性胸膜炎'), o('淋巴结结核'), o('其他')] },
+              { id: 'tb_other', type: 'text', label: '其他部位（具体）',
+                when: function (a) { return a.tb_site === '其他'; },
+                p: '其他部位：{v}', ph: '如：结核性腹膜炎、骨结核' },
+              { id: 'tb_treat', type: 'text', label: '治疗时间与方案', p: '治疗：{v}', ph: '2020年 异烟肼+利福平+吡嗪酰胺+乙胺丁醇 6个月' },
+              { id: 'tb_outcome', type: 'choice', label: '转归', req: true,
+                why: '未治愈的结核需先抗结核治疗再手术',
+                opts: [o('治愈', '已治愈'), o('完成疗程', '已完成疗程'), o('治疗中', '抗结核治疗中'), o('未治疗', '未治疗'), o('不详', '转归不详')] }
+            ]
+          },
+          {
+            title: '肿瘤病史',
+            lead: '肿瘤病史：',
+            when: function (a) { return has(a, 'past_chronic', '肿瘤病史'); },
+            items: [
+              { id: 'ca_site', type: 'text', label: '部位与病理', req: true, ph: '胃腺癌，2021年根治术，病理T2N0M0',
+                why: '既往肿瘤可能与本次泌尿系肿瘤相关或影响治疗选择' },
+              { id: 'ca_treat', type: 'multi', label: '治疗方式', why: '放化疗史影响手术与麻醉',
+                opts: [o('手术'), o('化疗'), o('放疗'), o('靶向治疗'), o('免疫治疗'), o('内分泌治疗')] },
+              { id: 'ca_status', type: 'choice', label: '目前状态', req: true,
+                why: '无瘤生存与带瘤生存的围手术期风险不同',
+                opts: [o('无瘤生存'), o('带瘤生存'), o('随访中'), o('不详')] },
+              { id: 'ca_recent', type: 'text', label: '最近复查', p: '最近复查：{v}', ph: '2026-09 CT：未见复发转移' }
+            ]
+          },
+          {
+            title: '其他慢性病',
+            when: function (a) { return has(a, 'past_chronic', '其他慢性病'); },
+            items: [
+              { id: 'past_chronic_other', type: 'text', label: '其他慢性病（病程、用药、控制）', rows: 2,
+                why: '记录未列出的慢性病，避免遗漏',
+                ph: '如：痛风10年，非布司他40mg每日1次，尿酸380μmol/L' }
+            ]
+          },
+          {
+            title: '长期用药',
+            lead: '长期用药：',
+            items: [
+              {
+                id: 'past_meds', type: 'multi', label: '长期用药类别', req: true,
+                why: '抗凝/抗血小板药需术前停用；部分药物加重排尿症状',
+                opts: [
+                  o('降压药'), o('降糖药'), o('抗血小板药（阿司匹林/氯吡格雷）'),
+                  o('抗凝药（华法林/利伐沙班/达比加群）'), o('他汀类'),
+                  o('α受体阻滞剂'), o('5α还原酶抑制剂'), o('抗胆碱能药'),
+                  o('糖皮质激素'), o('免疫抑制剂'), o('中药/保健品'),
+                  o('无长期用药', '无'), o('不详', '不详')
+                ]
+              },
+              {
+                id: 'past_meds_detail', type: 'text', label: '具体药物与剂量（补充）', photo: '长期用药',
+                why: '药名、剂量、频次是术前用药管理的依据',
+                ph: '氨氯地平 5mg 每日1次；阿司匹林 100mg 每日1次',
+                quickAppend: true,
+                quick: ['阿司匹林 100mg 每日1次', '氯吡格雷 75mg 每日1次', '华法林 3mg 每日1次', '利伐沙班 20mg 每日1次']
+              },
+              {
+                id: 'past_anticoag', type: 'text', label: '抗栓药物详情（末次服药时间）',
+                when: function (a) {
+                  return has(a, 'past_meds', '抗血小板药（阿司匹林/氯吡格雷）') ||
+                         has(a, 'past_meds', '抗凝药（华法林/利伐沙班/达比加群）');
+                },
+                why: '末次服药时间决定手术时机与桥接方案',
+                ph: '阿司匹林 100mg 每日1次，末次 2026-11-27；是否停药请专科评估'
+              }
+            ]
+          },
+          {
+            title: '过敏、手术与传染病史',
+            items: [
+              {
+                id: 'past_allergy', type: 'text', label: '过敏史', req: true,
+                why: '药物过敏须在病历首页与腕带标注',
+                ph: '否认药物、食物过敏；如有：青霉素过敏（皮疹）',
+                quick: ['否认药物、食物过敏']
+              },
+              {
+                id: 'past_surgery', type: 'text', label: '手术 / 外伤史（时间、术式、恢复）',
+                why: '既往盆底、尿道、腹部手术影响本次入路与粘连',
+                ph: '否认手术外伤史；如有：2018年阑尾切除术，恢复顺利',
+                quick: ['否认手术外伤史']
+              },
+              {
+                id: 'past_anesthesia', type: 'choice', label: '麻醉不良反应',
+                why: '恶性高热、困难气道、术后恶心呕吐史影响麻醉方案',
+                opts: [o('无', '无麻醉不良反应'), o('有', '有麻醉不良反应')]
+              },
+              {
+                id: 'past_transfusion', type: 'choice', label: '输血史',
+                why: '输血相关传染病与配血',
+                opts: [o('无', '无输血史'), o('有', '有输血史')]
+              },
+              {
+                id: 'past_transfusion_detail', type: 'text', label: '输血详情',
+                when: function (a) { return a.past_transfusion === '有'; },
+                why: '记录时间、次数与有无输血反应',
+                ph: '2019年手术中输红细胞2U，无输血反应'
+              },
+              {
+                id: 'past_infection', type: 'multi', label: '传染病史',
+                why: '乙肝、结核等影响围手术期管理',
+                opts: [o('乙肝'), o('丙肝'), o('梅毒'), o('HIV'), o('结核'),
+                  o('否认肝炎、结核等传染病史')]
+              },
+              {
+                id: 'past_infection_detail', type: 'text', label: '传染病治疗/病毒载量',
+                when: function (a) {
+                  return has(a, 'past_infection', '乙肝') || has(a, 'past_infection', '丙肝') ||
+                         has(a, 'past_infection', '结核') || has(a, 'past_infection', 'HIV');
+                },
+                why: '病毒载量、抗病毒方案影响手术与职业防护',
+                ph: '乙肝：恩替卡韦0.5mg每日1次，HBV-DNA<20IU/ml'
+              }
+            ]
+          },
+          {
+            title: '资料照片',
+            photos: true,
+            label: '既往资料',
+            desc: '药盒、处方、化验单、出院小结可拍照留存，仅存本机。'
+          }
+        ].concat(extra || [])
+      };
+    },
+
+    personal: function (extra) {
+      return {
+        id: 'personal',
+        title: '个人史与家族史',
+        desc: '吸烟、职业暴露与家族史是泌尿系肿瘤的重要危险因素，需具体到剂量与年限。',
+        blocks: [
+          {
+            title: '个人史',
+            items: [
+              {
+                id: 'personal_smoke', type: 'text', label: '吸烟', why: '膀胱癌、肾癌的明确危险因素，记录包年',
+                ph: '吸烟30年，20支/日（约30包年）', quick: ['不吸烟']
+              },
+              {
+                id: 'personal_alcohol', type: 'text', label: '饮酒', why: '影响肝功能、麻醉与术后恢复',
+                ph: '偶饮酒；或每日白酒约100ml，20年', quick: ['不饮酒', '偶饮酒']
+              },
+              {
+                id: 'personal_job', type: 'text', label: '职业与接触史', why: '染料、橡胶、皮革、油漆等芳香胺暴露与膀胱癌相关',
+                ph: '退休，原从事文职；如接触染料/橡胶/皮革/油漆请注明年限', quick: ['退休', '办公室职员']
+              }
+            ]
+          },
+          {
+            title: '婚育史',
+            items: [
+              {
+                id: 'personal_marriage', type: 'text', label: '婚育史', why: '不育、生育需求影响精索静脉曲张等治疗决策',
+                ph: '已婚，育有1子1女，配偶体健', quick: ['未婚', '已婚未育', '已婚，育有1子']
+              },
+              {
+                id: 'personal_menses', type: 'text', label: '月经史', why: '女性患者需记录末次月经与绝经情况',
+                when: function (a, ctx) { return ctx && ctx.patient && ctx.patient.sex === '女'; },
+                ph: '14岁初潮，周期规律，50岁绝经；或末次月经2026-11-10'
+              }
+            ]
+          },
+          {
+            title: '家族史',
+            items: [
+              {
+                id: 'family_tumor', type: 'multi', label: '家族肿瘤史', why: '前列腺癌、肾癌、膀胱癌存在家族聚集',
+                opts: [o('前列腺癌'), o('膀胱癌'), o('肾癌'), o('泌尿系结石'), o('糖尿病'), o('高血压'), o('无肿瘤家族史', '无肿瘤家族史')]
+              },
+              {
+                id: 'family_text', type: 'text', label: '其他家族史', why: '',
+                ph: '父母体健；如有遗传病请注明'
+              }
+            ]
+          }
+        ].concat(extra || [])
+      };
+    },
+
+    exam: function (extra) {
+      return {
+        id: 'exam',
+        title: '体格检查',
+        desc: '先记录生命体征与一般情况，再完成泌尿外科专科查体；阳性体征要写部位、大小、质地与活动度。',
+        blocks: [
+          {
+            title: '生命体征',
+            items: [{
+              id: 'vitals', type: 'vitals', label: 'T / P / R / BP', req: true,
+              why: '发热提示感染；血压影响麻醉与用药'
+            }]
+          },
+          {
+            title: '一般情况',
+            items: [{
+              id: 'exam_general', type: 'text', label: '一般查体', req: true, rows: 3,
+              why: '入院记录必需内容，重点记录心、肺、腹与水肿',
+              ph: '神志清，精神可，皮肤黏膜无黄染，浅表淋巴结未及肿大，心肺听诊未闻及明显异常，腹软，无压痛，双下肢不肿。',
+              quick: ['神志清，精神可，心肺听诊未闻及明显异常，腹软，无压痛，双下肢不肿']
+            }]
+          }
+        ].concat(extra || [])
+      };
+    },
+
+    workup: function (items, desc) {
+      return {
+        id: 'workup',
+        title: '辅助检查',
+        desc: desc || '填写已回报的检查结果；尚未回报可留空。关键检查会在右侧“建议补充”中提示。',
+        blocks: [{
+          title: '检查结果',
+          items: (items || []).map(function (e) {
+            return {
+              id: e.id, type: 'text', label: e.name, ph: e.ph || '',
+              p: e.name + '：{v}', key: !!e.key,
+              why: e.why || ''
+            };
+          })
+        }]
+      };
+    },
+
+    assessment: function (d) {
+      return {
+        id: 'dx',
+        title: '诊断与计划',
+        desc: '入院诊断已明确时，按病案首页规范书写；鉴别诊断写要点，计划要可执行。',
+        blocks: []
+      };
+    },
+
+    mk: function (cfg) {
+      var d = {};
+      for (var k in cfg) d[k] = cfg[k];
+      d.sections = [
+        {
+          id: 'hpi',
+          title: '主诉与现病史',
+          desc: d.hpiDesc || '按“起病—主要症状—伴随症状—诊治经过—一般情况”的顺序记录，阳性与关键阴性都要写。',
+          chief: true,
+          blocks: d.hpi || [],
+          opening: d.opening
+        },
+        SHARED.past(d.past || []),
+        SHARED.personal(d.personal || []),
+        SHARED.exam(d.exam || []),
+        SHARED.workup(d.workup || [], d.workupDesc),
+        SHARED.assessment(d)
+      ];
+      return d;
+    }
+  };
+
+  function db(a) { return fd(a.duration) ? fd(a.duration) + '前' : ''; }
+  window.URO = { mk: SHARED.mk, o: o, opt: opt, fd: fd, db: db };
+
+  function pick(a, key, val) { return Array.isArray(a[key]) && a[key].indexOf(val) >= 0; }
+
+  /* 所有病种共用的红旗：与具体病种无关，但影响围手术期安全 */
+  window.URO_COMMON_RULES = [
+    {
+      test: function (a) { return pick(a, 'past_chronic', '高血压') && a.htn_control === '未达标'; },
+      level: 'warn', title: '血压控制未达标',
+      text: '建议术前请心内科评估并调整降压方案；避免术前突然停用降压药，监测麻醉诱导期血压波动。'
+    },
+    {
+      test: function (a) { return pick(a, 'past_chronic', '糖尿病') && a.dm_control === '未达标'; },
+      level: 'warn', title: '血糖控制未达标',
+      text: '术前评估 HbA1c 与空腹血糖，按方案调整口服药/胰岛素；注意禁食期间低血糖风险。'
+    },
+    {
+      test: function (a) { return a.past_anesthesia === '有'; },
+      level: 'info', title: '麻醉不良反应史',
+      text: '详细记录反应类型（困难气道、恶性高热、术后恶心呕吐等），术前访视时告知麻醉医师。'
+    },
+    {
+      test: function (a) {
+        return Array.isArray(a.past_meds) && (
+          a.past_meds.indexOf('抗血小板药（阿司匹林/氯吡格雷）') >= 0 ||
+          a.past_meds.indexOf('抗凝药（华法林/利伐沙班/达比加群）') >= 0
+        );
+      },
+      level: 'info', title: '围手术期抗栓管理',
+      text: '记录具体药物、剂量与末次服药时间；是否停药/桥接请按专科意见执行，勿自行停用。'
+    },
+    {
+      test: function (a) { return a.ckd_dialysis === '血透' || a.ckd_dialysis === '腹透'; },
+      level: 'warn', title: '透析患者',
+      text: '与肾内科协调术前透析时间；注意容量状态、电解质（尤其血钾）及经肾排泄药物剂量。'
+    }
+  ];
+
+  /* ======================================================================
+     1. 良性前列腺增生（BPH）
+     ====================================================================== */
+  DISEASES.push(SHARED.mk({
+    id: 'bph',
+    name: '良性前列腺增生',
+    abbr: 'BPH',
+    group: '排尿功能障碍',
+    sex: 'male',
+    desc: '中老年男性下尿路症状评估：排尿期/储尿期症状、并发症、用药与 IPSS 评分。',
+    chief: {
+      sx: ['进行性排尿困难', '夜尿增多', '排尿费力', '急性尿潴留', '肉眼血尿', '下腹坠胀'],
+      defaultSymptom: '进行性排尿困难'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      var sx = a.chiefSx.join('伴');
+      return '患者' + db(a) + (a.hpi_trigger || '') + '出现' + sx;
+    },
+    hpiDesc: 'BPH 问诊重点：排尿期与储尿期症状、是否出现尿潴留/血尿/感染/上尿路损害，以及加重症状的药物。',
+    hpi: [
+      {
+        title: '起病与诱因',
+        items: [
+          {
+            id: 'hpi_trigger', type: 'choice', label: '起病诱因', noNarr: true, req: true,
+            why: '受凉、饮酒、憋尿可诱发急性尿潴留，影响病情判断',
+            opts: [o('无明显诱因'), o('受凉后'), o('饮酒后'), o('憋尿后'), o('劳累后'), o('导尿后')]
+          },
+          {
+            id: 'hpi_course', type: 'choice', label: '病程特点', req: true,
+            why: '渐进性加重符合 BPH；突发尿潴留需与神经源性、药物性原因鉴别',
+            opts: [o('渐进性加重', '呈渐进性加重'), o('症状波动', '症状波动'), o('突发加重', '近期突然加重')]
+          },
+          {
+            id: 'hpi_aggravate', type: 'multi', label: '加重因素',
+            why: '感冒药（含麻黄碱）、抗胆碱能药可加重排尿困难',
+            opts: [o('服用感冒药后加重'), o('服用抗胆碱能药后加重'), o('饮酒后加重'), o('憋尿后加重'), o('无明确加重因素', '')]
+          }
+        ]
+      },
+      {
+        title: '排尿期症状',
+        items: [{
+          id: 'hpi_void', type: 'multi', label: '排尿期症状', req: true,
+          why: '排尿期症状反映膀胱出口梗阻程度',
+          opts: [
+            o('尿线变细'), o('排尿等待'), o('排尿费力/需腹压'), o('尿流中断'),
+            o('尿后滴沥'), o('尿不尽感'), o('无上述症状', '')
+          ]
+        }]
+      },
+      {
+        title: '储尿期症状',
+        items: [
+          {
+            id: 'hpi_freq', type: 'choice', label: '日间排尿次数', req: true,
+            why: '尿频需与饮水过多、糖尿病、尿路感染鉴别',
+            opts: [o('≤7次', '日间排尿约6次'), o('8–10次', '日间排尿约9次'), o('>10次', '日间排尿10次以上'), o('正常', '日间排尿次数正常')]
+          },
+          {
+            id: 'hpi_nocturia', type: 'num', label: '夜尿次数', unit: '次/晚', req: true,
+            why: '夜尿是患者最困扰的症状之一，也是手术指征参考',
+            p: '夜尿{v}次'
+          },
+          {
+            id: 'hpi_urgency', type: 'choice', label: '尿急', req: true,
+            why: '合并尿急提示膀胱过度活动，术后可能持续存在',
+            opts: [o('无', '无尿急'), o('有', '伴尿急')]
+          },
+          {
+            id: 'hpi_urge_incon', type: 'choice', label: '急迫性尿失禁',
+            why: '需与压力性尿失禁、充溢性尿失禁鉴别',
+            when: function (a) { return a.hpi_urgency === '有'; },
+            opts: [o('无', '无急迫性尿失禁'), o('有', '伴急迫性尿失禁')]
+          }
+        ]
+      },
+      {
+        title: '并发症与伴随症状',
+        items: [
+          {
+            id: 'hpi_retention', type: 'choice', label: '急性尿潴留', req: true,
+            why: '尿潴留是 BPH 最常见的急诊事件，需记录处理方式',
+            opts: [opt('无', '无急性尿潴留'), opt('有', '曾发生急性尿潴留', { pos: '尿潴留属急症：需留置导尿并记录导出尿量，评估肾功能；反复发作者为手术指征。' })]
+          },
+          {
+            id: 'hpi_catheter', type: 'choice', label: '尿潴留处理', 
+            when: function (a) { return a.hpi_retention === '有'; },
+            why: '导尿是否成功、导出尿量影响后续处理',
+            opts: [o('已留置导尿', '已留置导尿'), o('导尿失败', '导尿失败，行耻骨上膀胱穿刺'), o('自行排尿', '未导尿，可自行排尿')]
+          },
+          {
+            id: 'hpi_retention_vol', type: 'num', label: '导出尿量', unit: 'ml',
+            when: function (a) { return a.hpi_retention === '有'; },
+            why: '大量残余尿提示慢性尿潴留与肾功能损害风险',
+            p: '导出尿量约{v}ml'
+          },
+          {
+            id: 'hpi_hematuria', type: 'choice', label: '肉眼血尿', req: true,
+            why: 'BPH 本身可出血，但必须排除膀胱肿瘤',
+            opts: [opt('无', '无肉眼血尿'), opt('有', '伴肉眼血尿', { pos: '需排除膀胱肿瘤：建议尿脱落细胞学、膀胱镜；服用 5α-还原酶抑制剂者更应警惕。' })]
+          },
+          {
+            id: 'hpi_hematuria_type', type: 'choice', label: '血尿特点',
+            when: function (a) { return a.hpi_hematuria === '有'; },
+            why: '全程无痛性肉眼血尿更支持肿瘤；终末血尿多见于膀胱颈/前列腺出血',
+            opts: [o('全程', '呈全程血尿'), o('初始', '呈初始血尿'), o('终末', '呈终末血尿'), o('伴血块', '伴血块')]
+          },
+          {
+            id: 'hpi_uti', type: 'choice', label: '反复尿路感染', req: true,
+            why: '反复感染是手术指征之一，需记录发作频率与病原学',
+            opts: [o('无', '无反复尿路感染'), o('有', '反复尿路感染')]
+          },
+          {
+            id: 'hpi_fever', type: 'choice', label: '发热寒战',
+            why: '发热提示合并感染，需先控制感染再行操作',
+            opts: [o('无', '无发热寒战'), opt('有', '伴发热寒战', { pos: '警惕尿源性脓毒症：留取尿/血培养，评估梗阻，必要时急诊引流。' })]
+          },
+          {
+            id: 'hpi_stone', type: 'choice', label: '膀胱结石',
+            why: '长期梗阻可继发膀胱结石，表现为排尿中断、尿痛',
+            opts: [o('无', '无膀胱结石病史'), o('有', '合并膀胱结石')]
+          },
+          {
+            id: 'hpi_renal', type: 'choice', label: '上尿路损害',
+            why: '双肾积水/肾功能不全是 BPH 的严重并发症',
+            opts: [opt('无', '无上尿路积水及肾功能损害'), opt('有', '合并上尿路积水/肾功能不全', { pos: '先解除梗阻（导尿/造瘘），纠正肾功能后再评估手术。' })]
+          }
+        ]
+      },
+      {
+        title: '诊治经过与一般情况',
+        items: [
+          {
+            id: 'hpi_treat', type: 'multi', label: '既往治疗', req: true,
+            why: '药物治疗种类与疗效决定是否升级为手术',
+            opts: [o('未治疗', '未予特殊治疗'), o('α受体阻滞剂（坦索罗辛等）'), o('5α还原酶抑制剂（非那雄胺等）'), o('M受体拮抗剂/β3激动剂'), o('中成药/植物药'), o('留置导尿'), o('既往前列腺手术')]
+          },
+          {
+            id: 'hpi_effect', type: 'choice', label: '治疗反应',
+            when: function (a) { return Array.isArray(a.hpi_treat) && a.hpi_treat.indexOf('未治疗') < 0; },
+            why: '疗效不佳者需重新评估梗阻程度与手术指征',
+            opts: [o('明显缓解', '服药后症状明显缓解'), o('部分缓解', '服药后部分缓解'), o('无效', '服药后无明显改善')]
+          },
+          {
+            id: 'hpi_general', type: 'text', label: '一般情况', req: true, rows: 2,
+            why: '精神、食欲、睡眠、体重、大小便反映全身状态与肾功能',
+            ph: '精神食欲可，睡眠可，体重无明显变化，大便正常。',
+            quick: ['精神食欲可，睡眠可，体重无明显变化，大便正常']
+          }
+        ]
+      },
+      {
+        title: 'IPSS 评分',
+        items: [{
+          id: 'ipss', type: 'ipss', label: '国际前列腺症状评分', req: true,
+          why: 'IPSS 量化症状严重度（0–7 轻、8–19 中、20–35 重），是疗效比较与手术决策的依据'
+        }]
+      }
+    ],
+    past: [{
+      title: '与排尿相关的病史',
+      items: [
+        {
+          id: 'past_neuro', type: 'choice', label: '神经系统疾病',
+          why: '脑血管病、帕金森、脊髓损伤可导致神经源性膀胱',
+          opts: [o('无', '无脑血管病、帕金森等神经系统疾病'), o('有', '有神经系统疾病史')]
+        },
+        {
+          id: 'past_neuro_detail', type: 'text', label: '神经系统疾病详情（病程、用药）',
+          when: function (a) { return a.past_neuro === '有'; },
+          why: '神经源性膀胱的诊断依据，记录原发病与病程',
+          p: '神经系统疾病：{v}', ph: '脑梗死5年，遗留右侧肢体无力，阿司匹林100mg每日1次'
+        },
+        {
+          id: 'past_urologic', type: 'choice', label: '尿道/盆腔手术史',
+          why: '尿道狭窄、膀胱颈挛缩会影响导尿与术式',
+          opts: [o('无', '无尿道及盆腔手术史'), o('有', '有尿道/盆腔手术史')]
+        },
+        {
+          id: 'past_urologic_detail', type: 'text', label: '尿道/盆腔手术详情（时间、术式）',
+          when: function (a) { return a.past_urologic === '有'; },
+          why: '既往手术方式影响本次入路与粘连风险',
+          p: '泌尿手术史：{v}', ph: '2016年经尿道膀胱颈切开术，术后排尿改善'
+        }
+      ]
+    }],
+    exam: [
+      {
+        title: '泌尿外科专科查体',
+        lead: '专科查体：',
+        items: [
+          {
+            id: 'exam_bladder', type: 'choice', label: '下腹部/膀胱区', req: true,
+            why: '充盈性膀胱提示尿潴留',
+            opts: [o('无异常', '下腹部未及膨隆及压痛'), o('膨隆', '下腹部膨隆，叩诊浊音'), o('压痛', '下腹部压痛')]
+          },
+          {
+            id: 'exam_renal', type: 'choice', label: '肾区叩击痛',
+            why: '肾区叩痛提示上尿路梗阻或感染',
+            opts: [o('无', '双肾区无叩击痛'), o('左', '左肾区叩击痛'), o('右', '右肾区叩击痛'), o('双', '双肾区叩击痛')]
+          },
+          {
+            id: 'exam_genital', type: 'choice', label: '外生殖器',
+            why: '包茎、尿道口狭窄影响导尿与手术入路',
+            opts: [o('未见异常', '外生殖器未见异常'), o('包茎', '包茎'), o('尿道口狭窄', '尿道口狭窄')]
+          }
+        ]
+      },
+      {
+        title: '直肠指检（DRE）',
+        lead: '直肠指检：',
+        items: [
+          {
+            id: 'exam_dre_size', type: 'choice', label: '前列腺大小', req: true,
+            why: 'DRE 估计增大程度，结节与质地异常需排查前列腺癌',
+            opts: [o('正常', '前列腺大小正常'), o('I度', '前列腺I度增大'), o('II度', '前列腺II度增大'), o('III度', '前列腺III度增大'), o('IV度', '前列腺IV度增大')]
+          },
+          {
+            id: 'exam_dre_texture', type: 'choice', label: '质地', req: true,
+            why: '质硬、表面不平需警惕前列腺癌',
+            opts: [o('质韧', '质韧'), opt('质硬', '质硬', { pos: '质硬结节需查 PSA 并考虑穿刺活检。' }), o('囊性', '囊性')]
+          },
+          {
+            id: 'exam_dre_sulcus', type: 'choice', label: '中央沟',
+            why: '中央沟变浅/消失提示侧叶增生',
+            opts: [o('存在', '中央沟存在'), o('变浅', '中央沟变浅'), o('消失', '中央沟消失')]
+          },
+          {
+            id: 'exam_dre_nodule', type: 'choice', label: '结节', req: true,
+            why: '任何可疑结节都需 PSA + 影像/穿刺',
+            opts: [o('未及', '未及结节'), opt('可及', '可及结节', { pos: '记录结节部位、大小、硬度、活动度；建议 PSA、mpMRI，必要时穿刺。' })]
+          },
+          {
+            id: 'exam_dre_tenderness', type: 'choice', label: '压痛',
+            why: '压痛提示前列腺炎',
+            opts: [o('无', '无压痛'), o('有', '有压痛')]
+          },
+          {
+            id: 'exam_sphincter', type: 'choice', label: '肛门括约肌张力',
+            why: '张力减低提示神经源性膀胱可能',
+            opts: [o('正常', '肛门括约肌张力正常'), o('减低', '肛门括约肌张力减低')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_urine', name: '尿常规', ph: 'RBC 2/HP，WBC 3/HP' },
+      { id: 'wk_cbc', name: '血常规', ph: 'Hb 135 g/L，WBC 6.2×10⁹/L' },
+      { id: 'wk_cr', name: '肾功能 + 电解质', ph: '肌酐 88 μmol/L，钾 4.1 mmol/L' },
+      { id: 'wk_psa', name: 'PSA', ph: 'tPSA 2.8 ng/ml，fPSA 0.9 ng/ml', key: true, why: 'PSA 升高需排除前列腺癌' },
+      { id: 'wk_us', name: '泌尿系超声', ph: '前列腺 52ml，残余尿 45ml，双肾无积水', key: true, why: '评估前列腺体积、残余尿与上尿路' },
+      { id: 'wk_flow', name: '尿流率', ph: 'Qmax 9.8 ml/s', why: 'Qmax<10ml/s 提示梗阻' },
+      { id: 'wk_uo', name: '尿动力学', ph: '如已行：膀胱出口梗阻（BOO）' },
+      { id: 'wk_ecg', name: '心电图 / 胸片', ph: '窦性心律；双肺未见明显异常' }
+    ],
+    dx: {
+      base: '良性前列腺增生',
+      modifiers: [o('急性尿潴留'), o('膀胱结石'), o('反复尿路感染'), o('上尿路积水'), o('肾功能不全'), o('肉眼血尿')],
+      diff: '前列腺癌：DRE 未及结节，PSA 正常；尿道狭窄：无尿道外伤及导尿史；神经源性膀胱：无神经系统疾病史；膀胱颈挛缩：既往无膀胱颈手术史；膀胱肿瘤：无痛性肉眼血尿需膀胱镜排除。'
+    },
+    plan: [
+      o('留置导尿', '留置导尿，记录尿量，监测肾功能'),
+      o('完善术前检查', '完善血常规、凝血、肝肾功能、心电图、胸片等术前检查'),
+      o('α受体阻滞剂', 'α受体阻滞剂治疗（如坦索罗辛）'),
+      o('5α还原酶抑制剂', '5α还原酶抑制剂治疗（如非那雄胺）'),
+      o('抗感染', '抗感染治疗，根据尿培养调整'),
+      o('手术', '手术治疗（TURP / HoLEP / 激光剜除）'),
+      o('停用加重药物', '停用含麻黄碱感冒药及抗胆碱能药物'),
+      o('健康教育', '健康教育：避免憋尿、受凉、饮酒，规律排尿')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.hpi_retention === '有'; }, level: 'danger',
+        title: '急性尿潴留',
+        text: '优先留置导尿并记录导出尿量；导尿失败改耻骨上膀胱穿刺。首次大量放尿需缓慢，警惕低血压与血尿。'
+      },
+      {
+        test: function (a) { return a.hpi_fever === '有'; }, level: 'danger',
+        title: '发热提示合并感染',
+        text: '留取尿培养、血培养，评估上尿路梗阻；感染未控制前避免行经尿道操作，警惕尿源性脓毒症。'
+      },
+      {
+        test: function (a) { return a.hpi_hematuria === '有'; }, level: 'warn',
+        title: '肉眼血尿需排除肿瘤',
+        text: 'BPH 合并血尿不能仅用增生解释，建议尿脱落细胞学及膀胱镜检查；服用 5α-还原酶抑制剂者前列腺血供增加，更易出血。'
+      },
+      {
+        test: function (a) { return a.hpi_renal === '有'; }, level: 'warn',
+        title: '上尿路损害',
+        text: '先解除下尿路梗阻并监测肾功能与电解质，警惕梗阻解除后利尿与电解质紊乱。'
+      },
+    ],
+    gaps: [
+      {
+        when: function (a) { return a.hpi_retention === '有'; },
+        need: ['hpi_catheter', 'hpi_retention_vol'],
+        text: '已记录尿潴留，还需补充处理方式与导出尿量。'
+      },
+      {
+        when: function (a) { return a.hpi_hematuria === '有'; },
+        need: ['hpi_hematuria_type'],
+        text: '血尿阳性：需描述全程/初始/终末及有无血块。'
+      },
+      {
+        when: function (a) { return !!a.hpi_uti && a.hpi_uti === '有'; },
+        need: ['hpi_fever', 'wk_urine'],
+        text: '反复感染：请补充是否发热及尿常规/尿培养结果。'
+      },
+      {
+        when: function (a) { return a.ipss && a.ipss.q1 != null; },
+        need: ['wk_psa'],
+        text: '已行 IPSS 评分，建议同时记录 PSA 以排除前列腺癌。'
+      }
+    ]
+  }));
+
+  /* ======================================================================
+     2. 泌尿系结石
+     ====================================================================== */
+  DISEASES.push(SHARED.mk({
+    id: 'stone',
+    name: '泌尿系结石',
+    abbr: 'STONE',
+    group: '结石与感染',
+    desc: '肾/输尿管/膀胱结石：疼痛特点、伴随感染与梗阻、代谢因素及急诊引流指征。',
+    chief: {
+      sx: ['腰部疼痛', '侧腹部疼痛', '下腹部疼痛', '肉眼血尿', '排尿中断'],
+      defaultSymptom: '腰部疼痛'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      var sx = a.chiefSx.join('伴');
+      return '患者' + db(a) + (a.hp_trigger || '') + '出现' + (a.hp_side || '') + sx;
+    },
+    hpiDesc: '结石问诊重点：疼痛部位与放射、有无感染/梗阻（发热、无尿）、结石史与代谢危险因素。',
+    hpi: [
+      {
+        title: '起病与疼痛特点',
+        items: [
+          {
+            id: 'hp_side', type: 'choice', label: '侧别', req: true, noNarr: true, why: '侧别决定查体与影像重点',
+            opts: [o('左侧'), o('右侧'), o('双侧'), o('未明确', '')]
+          },
+          {
+            id: 'hp_site', type: 'choice', label: '结石部位', req: true, noNarr: true,
+            why: '部位影响术式选择（ESWL/输尿管镜/经皮肾镜）',
+            opts: [o('肾'), o('输尿管上段'), o('输尿管中段'), o('输尿管下段'), o('膀胱'), o('尿道')]
+          },
+          {
+            id: 'hp_trigger', type: 'choice', label: '起病诱因', noNarr: true,
+            why: '活动、饮水少、高嘌呤饮食常诱发绞痛',
+            opts: [o('无明显诱因'), o('活动后'), o('饮水少'), o('高嘌呤饮食后'), o('饮酒后')]
+          },
+          {
+            id: 'hp_onset', type: 'choice', label: '起病方式', req: true,
+            why: '突发绞痛典型；渐进性胀痛需警惕感染或肿瘤',
+            opts: [o('突发', '起病急骤'), o('逐渐', '逐渐加重')]
+          },
+          {
+            id: 'hp_pain_type', type: 'choice', label: '疼痛性质', req: true,
+            why: '绞痛提示梗阻；持续胀痛需注意肾盂肾炎',
+            opts: [o('绞痛', '呈阵发性绞痛'), o('胀痛', '呈持续性胀痛'), o('钝痛', '呈钝痛')]
+          },
+          {
+            id: 'hp_radiate', type: 'choice', label: '放射痛',
+            why: '输尿管下段结石常放射至腹股沟、大腿内侧或会阴',
+            opts: [o('无', '无放射痛'), o('腹股沟', '向同侧腹股沟放射'), o('大腿内侧', '向同侧大腿内侧放射'), o('会阴', '向会阴部放射')]
+          },
+          {
+            id: 'hp_nrs', type: 'nrs', label: '疼痛评分（NRS）', req: true,
+            why: '量化疼痛程度，指导镇痛方案'
+          }
+        ]
+      },
+      {
+        title: '伴随症状',
+        items: [
+          {
+            id: 'hp_nausea', type: 'choice', label: '恶心呕吐', req: true,
+            why: '绞痛常伴恶心呕吐；持续呕吐需补液',
+            opts: [o('无', '无恶心呕吐'), o('恶心', '伴恶心'), o('呕吐', '伴呕吐'), o('恶心呕吐', '伴恶心、呕吐')]
+          },
+          {
+            id: 'hp_bowel', type: 'choice', label: '腹胀/排气排便',
+            why: '停止排气排便需鉴别肠梗阻等急腹症',
+            opts: [o('无', '无腹胀'), o('腹胀', '伴腹胀'), o('停止排气排便', '停止排气排便')]
+          },
+          {
+            id: 'hp_luts', type: 'multi', label: '下尿路症状',
+            why: '输尿管下段结石可出现尿频、尿急、尿痛',
+            opts: [o('尿频'), o('尿急'), o('尿痛'), o('排尿困难'), o('无', '')]
+          },
+          {
+            id: 'hp_hematuria', type: 'choice', label: '血尿', req: true,
+            why: '结石划伤尿路黏膜常见镜下血尿',
+            opts: [o('无', '无血尿'), o('镜下', '尿常规提示镜下血尿'), o('肉眼', '伴肉眼血尿')]
+          },
+          {
+            id: 'hp_clot', type: 'choice', label: '血块',
+            when: function (a) { return a.hp_hematuria === '肉眼'; },
+            why: '血块可堵塞尿路，需记录',
+            opts: [o('无', '无血块'), o('有', '伴血块')]
+          },
+          {
+            id: 'hp_fever', type: 'choice', label: '发热寒战', req: true,
+            why: '发热+梗阻提示感染性结石/脓毒症，属急诊',
+            opts: [o('无', '无发热寒战'), opt('有', '伴发热寒战', { pos: '发热合并梗阻需急诊引流（支架/肾造瘘）并留取培养，不能只抗感染观察。' })]
+          },
+          {
+            id: 'hp_oliguria', type: 'choice', label: '尿量',
+            why: '无尿/少尿提示双侧梗阻或孤立肾梗阻',
+            opts: [o('正常', '尿量正常'), opt('减少', '尿量减少', { pos: '记录24小时尿量，急查肾功能与电解质。' }), opt('无尿', '无尿', { pos: '无尿属急症：立即评估双侧梗阻/孤立肾，急诊引流。' })]
+          }
+        ]
+      },
+      {
+        title: '结石病史与代谢因素',
+        items: [
+          {
+            id: 'hp_stone_hx', type: 'choice', label: '结石病史', req: true,
+            why: '复发率高的患者需代谢评估与预防指导',
+            opts: [o('无', '既往无结石病史'), o('排石', '既往有排石史'), o('碎石', '既往有体外碎石史'), o('手术', '既往有结石手术史')]
+          },
+          {
+            id: 'hp_family_stone', type: 'choice', label: '家族结石史',
+            why: '家族聚集提示遗传性/代谢性因素',
+            opts: [o('无', '无结石家族史'), o('有', '有结石家族史')]
+          },
+          {
+            id: 'hp_metabolic', type: 'multi', label: '代谢相关疾病',
+            why: '痛风、甲旁亢、糖尿病等与结石形成相关',
+            opts: [o('痛风'), o('高尿酸血症'), o('甲状旁腺功能亢进'), o('糖尿病'), o('肥胖'), o('长期卧床'), o('无', '')]
+          },
+          {
+            id: 'hp_drugs', type: 'multi', label: '相关药物',
+            why: '钙剂、维生素D、磺胺、茚地那韦、头孢曲松可促结石',
+            opts: [o('钙剂'), o('维生素D'), o('磺胺类'), o('茚地那韦'), o('头孢曲松'), o('无', '')]
+          },
+          {
+            id: 'hp_water', type: 'text', label: '饮水习惯',
+            why: '每日尿量<1.5L 是结石复发的重要可干预因素',
+            ph: '每日饮水约1000ml，尿色偏深', quick: ['每日饮水约2000ml']
+          },
+          {
+            id: 'hp_diet', type: 'text', label: '饮食习惯',
+            why: '高盐、高蛋白、高嘌呤饮食增加结石风险',
+            ph: '喜食肉类、海鲜，口味偏咸', quick: ['饮食清淡', '喜高嘌呤饮食']
+          },
+          {
+            id: 'hp_job', type: 'text', label: '职业与高温暴露',
+            why: '司机、高温作业者饮水少、尿液浓缩',
+            ph: '长途司机，饮水不规律', quick: ['办公室工作']
+          }
+        ]
+      },
+      {
+        title: '一般情况',
+        items: [{
+          id: 'hp_general', type: 'text', label: '一般情况', req: true, rows: 2,
+          why: '食欲、睡眠、体重变化反映感染消耗与全身状态',
+          ph: '精神可，食欲稍差，睡眠可，体重无明显变化。',
+          quick: ['精神可，食欲可，睡眠可，体重无明显变化']
+        }]
+      }
+    ],
+    past: [{
+      title: '结石相关既往史',
+      items: [
+        {
+          id: 'past_stone_op', type: 'text', label: '既往结石手术方式',
+          why: '既往手术方式影响本次入路与粘连风险',
+          ph: '如：2023年右侧输尿管镜碎石术'
+        },
+        {
+          id: 'past_parathyroid', type: 'choice', label: '甲状旁腺疾病',
+          why: '甲旁亢导致高钙尿症，需先处理原发病',
+          opts: [o('无', '无甲状旁腺疾病'), o('有', '有甲状旁腺功能亢进')]
+        },
+        {
+          id: 'past_parathyroid_detail', type: 'text', label: '甲状旁腺疾病详情',
+          when: function (a) { return a.past_parathyroid === '有'; },
+          why: '记录血钙、PTH、是否手术，决定结石处理顺序',
+          p: '甲状旁腺：{v}', ph: '原发性甲旁亢，PTH 120pg/ml，血钙 2.85mmol/L，拟先手术'
+        }
+      ]
+    }],
+    exam: [
+      {
+        title: '腹部与泌尿外科查体',
+        lead: '专科查体：',
+        items: [
+          {
+            id: 'exam_flank', type: 'choice', label: '肾区叩击痛', req: true,
+            why: '肾区叩痛是上尿路结石梗阻/感染的定位体征',
+            opts: [o('无', '双肾区无叩击痛'), o('左', '左肾区叩击痛'), o('右', '右肾区叩击痛'), o('双', '双肾区叩击痛')]
+          },
+          {
+            id: 'exam_ureter', type: 'choice', label: '输尿管走行区压痛',
+            why: '沿输尿管走行压痛支持结石',
+            opts: [o('无', '输尿管走行区无压痛'), o('左', '左侧输尿管走行区压痛'), o('右', '右侧输尿管走行区压痛')]
+          },
+          {
+            id: 'exam_abdomen', type: 'choice', label: '腹部体征', req: true,
+            why: '肌紧张、反跳痛需排除急腹症',
+            opts: [o('软', '腹软，无压痛及反跳痛'), opt('压痛', '腹部压痛', { pos: '注意与阑尾炎、胆囊炎、胰腺炎鉴别。' }), o('肌紧张', '腹肌紧张、反跳痛')]
+          },
+          {
+            id: 'exam_bowel_sound', type: 'choice', label: '肠鸣音',
+            why: '肠鸣音减弱/消失提示麻痹性肠梗阻',
+            opts: [o('正常', '肠鸣音正常'), o('减弱', '肠鸣音减弱'), o('亢进', '肠鸣音亢进')]
+          },
+          {
+            id: 'exam_bladder_stone', type: 'choice', label: '膀胱区',
+            why: '膀胱结石可伴尿潴留',
+            opts: [o('无', '膀胱区无膨隆及压痛'), o('膨隆', '膀胱区膨隆'), o('压痛', '膀胱区压痛')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_urine_stone', name: '尿常规', ph: 'RBC 30/HP，WBC 5/HP，pH 6.0', key: true },
+      { id: 'wk_cbc_stone', name: '血常规 + CRP', ph: 'WBC 9.8×10⁹/L，CRP 12 mg/L' },
+      { id: 'wk_cr_stone', name: '肾功能 + 电解质', ph: '肌酐 96 μmol/L，钾 4.0 mmol/L', key: true },
+      { id: 'wk_ua', name: '血尿酸 / 血钙', ph: '尿酸 420 μmol/L，血钙 2.3 mmol/L' },
+      { id: 'wk_uculture', name: '尿培养 + 药敏', ph: '大肠埃希菌，对左氧氟沙星敏感' },
+      { id: 'wk_us_stone', name: '泌尿系超声', ph: '右肾盂分离 12mm，右输尿管上段结石 8mm', key: true },
+      { id: 'wk_ct', name: '泌尿系 CT 平扫', ph: '右输尿管上段结石 8×5mm，右肾积水', key: true, why: 'CT 平扫是结石首选影像' },
+      { id: 'wk_stone_analysis', name: '结石成分分析', ph: '一水草酸钙' }
+    ],
+    dx: {
+      base: '泌尿系结石',
+      baseFor: function (a) {
+        if (!a.hp_site) return '泌尿系结石';
+        var side = (a.hp_side === '左侧' || a.hp_side === '右侧' || a.hp_side === '双侧') ? a.hp_side : '';
+        return side + a.hp_site + '结石';
+      },
+      modifiers: [o('肾积水'), o('感染'), o('肾功能不全'), o('无尿'), o('孤立肾'), o('双侧结石')],
+      diff: '急性阑尾炎：转移性右下腹痛、麦氏点压痛；急性胆囊炎：右上腹痛、Murphy 征阳性；急性胰腺炎：上腹持续痛、淀粉酶升高；急性肾盂肾炎：发热、腰痛、脓尿；腰肌劳损：无血尿、无肾积水；腹主动脉瘤：老年、搏动性包块，需影像排除。'
+    },
+    plan: [
+      o('镇痛', '解痉镇痛（NSAIDs 或阿片类），观察疼痛缓解情况'),
+      o('抗感染', '抗感染治疗，根据尿培养及药敏调整'),
+      o('补液', '适当补液，维持尿量'),
+      o('排石', '药物排石治疗（α受体阻滞剂）'),
+      o('ESWL', '体外冲击波碎石（ESWL）'),
+      o('URS', '输尿管镜碎石取石术'),
+      o('PCNL', '经皮肾镜取石术（PCNL）'),
+      o('引流', '急诊引流（输尿管支架 / 肾造瘘）'),
+      o('代谢评估', '结石成分分析及代谢评估，制定预防方案'),
+      o('饮水', '增加饮水，保持每日尿量 2000ml 以上')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.hp_fever === '有'; }, level: 'danger',
+        title: '发热 + 结石梗阻：警惕感染性梗阻',
+        text: '属泌尿外科急症。立即留取尿/血培养，评估梗阻部位，尽早引流（支架或肾造瘘）；感染未控制前避免碎石。'
+      },
+      {
+        test: function (a) { return a.hp_oliguria === '无尿'; }, level: 'danger',
+        title: '无尿',
+        text: '需立即判断是否为双侧梗阻或孤立肾梗阻，急查肾功能、电解质，急诊解除梗阻。'
+      },
+      {
+        test: function (a) { return a.hp_nrs != null && a.hp_nrs !== '' && Number(a.hp_nrs) >= 7; }, level: 'warn',
+        title: '重度疼痛',
+        text: '按三阶梯原则镇痛，评估是否需要急诊引流/手术；注意阿片类药物的恶心、便秘副作用。'
+      },
+      {
+        test: function (a) { return !!a.hp_metabolic && a.hp_metabolic.length > 0; }, level: 'info',
+        title: '代谢性因素',
+        text: '痛风/甲旁亢/糖尿病等需同步管理；建议结石成分分析与 24 小时尿液代谢评估。'
+      }
+    ],
+    gaps: [
+      {
+        when: function (a) { return a.hp_hematuria === '肉眼'; },
+        need: ['hp_clot'],
+        text: '肉眼血尿需补充有无血块。'
+      },
+      {
+        when: function (a) { return a.hp_fever === '有'; },
+        need: ['wk_uculture', 'wk_cbc_stone'],
+        text: '发热患者：请补充尿培养与血常规/CRP，评估感染程度。'
+      },
+      {
+        when: function (a) { return a.hp_site === '输尿管下段'; },
+        need: ['hp_luts'],
+        text: '输尿管下段结石常伴膀胱刺激征，请补充下尿路症状。'
+      }
+    ]
+  }));
+})();
+
+</script>
+<script>
+/* ==========================================================================
+   病种模板 · 泌尿系肿瘤（膀胱癌 / 肾癌 / 前列腺癌）
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var DISEASES = window.URO_DISEASES;
+  var U = window.URO;
+  var mk = U.mk, o = U.o, opt = U.opt, fd = U.fd, db = U.db;
+
+  /* ======================================================================
+     3. 膀胱肿瘤
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'bladder',
+    name: '膀胱肿瘤',
+    abbr: 'BCA',
+    group: '泌尿系肿瘤',
+    desc: '无痛性肉眼血尿为核心表现：血尿特点、危险因素、膀胱镜与病理分期。',
+    chief: {
+      sx: ['无痛性肉眼血尿', '间歇性肉眼血尿', '尿频尿急', '排尿困难', '体检发现膀胱占位'],
+      defaultSymptom: '无痛性肉眼血尿'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      return '患者' + db(a) + (a.bc_trigger || '') + '出现' + a.chiefSx.join('伴');
+    },
+    hpiDesc: '膀胱肿瘤问诊重点：血尿是否为无痛性、全程、间歇性，有无血块与膀胱刺激征，以及吸烟和职业暴露史。',
+    hpi: [
+      {
+        title: '血尿特点',
+        items: [
+          {
+            id: 'bc_trigger', type: 'choice', label: '起病诱因', noNarr: true,
+            why: '无痛性、间歇性肉眼血尿是膀胱癌的典型表现',
+            opts: [o('无明显诱因'), o('劳累后'), o('感染后'), o('剧烈活动后')]
+          },
+          {
+            id: 'bc_hematuria_type', type: 'choice', label: '血尿时相', req: true,
+            why: '全程血尿提示膀胱/上尿路出血；初始血尿多来自尿道，终末血尿多来自膀胱颈',
+            opts: [o('全程', '呈全程血尿'), o('初始', '呈初始血尿'), o('终末', '呈终末血尿'), o('镜下', '仅尿常规镜下血尿')]
+          },
+          {
+            id: 'bc_clot', type: 'choice', label: '血块', req: true,
+            why: '血块可堵塞膀胱出口导致尿潴留，属急诊',
+            opts: [opt('无', '无血块'), opt('有', '伴血块', { pos: '血块潴留需紧急冲洗/清除血块，必要时留置三腔导尿管。' })]
+          },
+          {
+            id: 'bc_pattern', type: 'choice', label: '血尿规律',
+            why: '间歇性血尿易被忽视，需强调“血尿消失≠病愈”',
+            opts: [o('间歇', '呈间歇性发作'), o('持续', '持续存在')]
+          },
+          {
+            id: 'bc_pain', type: 'choice', label: '疼痛',
+            why: '无痛性血尿更支持肿瘤；伴疼痛需考虑感染/结石',
+            opts: [o('无痛', '无明显疼痛'), o('尿痛', '伴排尿疼痛'), o('腰痛', '伴腰痛')]
+          }
+        ]
+      },
+      {
+        title: '伴随症状',
+        items: [
+          {
+            id: 'bc_luts', type: 'multi', label: '膀胱刺激征',
+            why: '合并尿频、尿急、尿痛提示原位癌或合并感染',
+            opts: [o('尿频'), o('尿急'), o('尿痛'), o('排尿困难'), o('无', '')]
+          },
+          {
+            id: 'bc_retention', type: 'choice', label: '尿潴留',
+            why: '肿瘤位于膀胱颈或血块堵塞可致尿潴留',
+            opts: [o('无', '无尿潴留'), o('有', '曾发生尿潴留')]
+          },
+          {
+            id: 'bc_flank', type: 'choice', label: '腰痛/上尿路积水',
+            why: '输尿管口受累可致肾积水，影响分期与肾功能',
+            opts: [o('无', '无腰痛及肾积水'), o('有', '伴腰痛/上尿路积水')]
+          },
+          {
+            id: 'bc_weight', type: 'choice', label: '体重下降',
+            why: '短期内体重明显下降提示进展或转移',
+            opts: [o('无', '体重无明显下降'), o('有', '近期体重明显下降')]
+          },
+          {
+            id: 'bc_edema', type: 'choice', label: '下肢水肿',
+            why: '盆腔淋巴结转移/静脉受压可致下肢水肿',
+            opts: [o('无', '无下肢水肿'), o('有', '双下肢水肿')]
+          }
+        ]
+      },
+      {
+        title: '危险因素与暴露史',
+        items: [
+          {
+            id: 'bc_exposure', type: 'multi', label: '职业/化学暴露',
+            why: '芳香胺类（染料、橡胶、皮革、油漆、印刷）是明确致癌物',
+            opts: [o('染料'), o('橡胶'), o('皮革'), o('油漆/印刷'), o('长期染发'), o('无明确暴露', '')]
+          },
+          {
+            id: 'bc_smoke', type: 'text', label: '吸烟史（包年）',
+            why: '吸烟是最重要的可干预危险因素，占膀胱癌约一半',
+            ph: '吸烟30年，20支/日（约30包年）', quick: ['不吸烟', '已戒烟']
+          },
+          {
+            id: 'bc_rt', type: 'choice', label: '盆腔放疗史',
+            why: '盆腔放疗增加膀胱癌风险',
+            opts: [o('无', '无盆腔放疗史'), o('有', '有盆腔放疗史')]
+          },
+          {
+            id: 'bc_cyclo', type: 'choice', label: '环磷酰胺用药史',
+            why: '环磷酰胺与膀胱癌相关',
+            opts: [o('无', '无环磷酰胺用药史'), o('有', '有环磷酰胺用药史')]
+          },
+          {
+            id: 'bc_aa', type: 'choice', label: '马兜铃酸暴露',
+            why: '含马兜铃酸中药与上尿路尿路上皮癌相关',
+            opts: [o('无', '无马兜铃酸暴露'), o('有', '有马兜铃酸类中药服用史')]
+          },
+          {
+            id: 'bc_chronic', type: 'choice', label: '慢性刺激',
+            why: '长期结石、感染、留置导尿与鳞癌相关',
+            opts: [o('无', '无长期结石/感染/导尿史'), o('有', '有长期结石/感染/导尿史')]
+          },
+          {
+            id: 'bc_family', type: 'choice', label: '家族史',
+            why: '家族聚集提示遗传易感',
+            opts: [o('无', '无泌尿系肿瘤家族史'), o('有', '有泌尿系肿瘤家族史')]
+          }
+        ]
+      },
+      {
+        title: '诊治经过与一般情况',
+        items: [
+          {
+            id: 'bc_cystoscopy', type: 'choice', label: '膀胱镜检查',
+            why: '膀胱镜+活检是确诊金标准',
+            opts: [o('未行', '尚未行膀胱镜检查'), o('已行', '已行膀胱镜检查')]
+          },
+          {
+            id: 'bc_path', type: 'text', label: '病理结果',
+            when: function (a) { return a.bc_cystoscopy === '已行'; },
+            why: '记录病理类型、分级与肌层浸润情况',
+            ph: '高级别尿路上皮癌，浸润固有层（T1）'
+          },
+          {
+            id: 'bc_treat', type: 'multi', label: '既往治疗',
+            why: '复发与既往治疗方式相关',
+            opts: [o('未治疗', '未予特殊治疗'), o('TURBT'), o('膀胱灌注化疗'), o('BCG 灌注'), o('根治性膀胱切除'), o('全身化疗/免疫治疗')]
+          },
+          {
+            id: 'bc_general', type: 'text', label: '一般情况', req: true, rows: 2,
+            why: '食欲、体重、体力状态影响治疗耐受性',
+            ph: '精神可，食欲可，睡眠可，体重无明显变化。',
+            quick: ['精神可，食欲可，睡眠可，体重无明显变化']
+          }
+        ]
+      }
+    ],
+    exam: [
+      {
+        title: '泌尿外科专科查体',
+        lead: '专科查体：',
+        items: [
+          {
+            id: 'exam_bc_abdomen', type: 'choice', label: '腹部', req: true,
+            why: '较大肿瘤或尿潴留可及下腹包块',
+            opts: [o('软', '腹软，无压痛，未及包块'), o('包块', '下腹部可及包块'), o('压痛', '下腹部压痛')]
+          },
+          {
+            id: 'exam_bc_bladder', type: 'choice', label: '膀胱区',
+            why: '膀胱区膨隆提示尿潴留',
+            opts: [o('无', '膀胱区无膨隆'), o('膨隆', '膀胱区膨隆，叩诊浊音')]
+          },
+          {
+            id: 'exam_bc_renal', type: 'choice', label: '肾区叩击痛',
+            why: '肾区叩痛提示上尿路梗阻',
+            opts: [o('无', '双肾区无叩击痛'), o('左', '左肾区叩击痛'), o('右', '右肾区叩击痛')]
+          },
+          {
+            id: 'exam_bc_lymph', type: 'choice', label: '淋巴结',
+            why: '髂血管旁、腹股沟淋巴结肿大提示转移',
+            opts: [o('未及', '腹股沟及髂血管旁未及肿大淋巴结'), o('肿大', '可及肿大淋巴结')]
+          },
+          {
+            id: 'exam_bc_edema', type: 'choice', label: '下肢水肿',
+            why: '淋巴/静脉回流受阻',
+            opts: [o('无', '双下肢无水肿'), o('有', '双下肢水肿')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_bc_urine', name: '尿常规', ph: 'RBC 满视野/HP，WBC 8/HP', key: true },
+      { id: 'wk_bc_cytology', name: '尿脱落细胞学', ph: '查见高级别尿路上皮癌细胞', key: true, why: '无创辅助诊断，高级别肿瘤敏感性较高' },
+      { id: 'wk_bc_cbc', name: '血常规 + 生化', ph: 'Hb 102 g/L，肌酐 92 μmol/L' },
+      { id: 'wk_bc_us', name: '泌尿系超声', ph: '膀胱左侧壁 3cm 占位，双肾无积水' },
+      { id: 'wk_bc_ct', name: '泌尿系 CTU', ph: '膀胱左后壁占位，未见上尿路病变', key: true },
+      { id: 'wk_bc_chest', name: '胸部 CT', ph: '双肺未见转移灶' },
+      { id: 'wk_bc_scope', name: '膀胱镜 + 活检', ph: '左侧壁 3cm 菜花样肿瘤，病理示高级别尿路上皮癌', key: true },
+      { id: 'wk_bc_ecg', name: '心电图 / 凝血', ph: '窦性心律，凝血功能正常' }
+    ],
+    dx: {
+      base: '膀胱肿瘤',
+      baseFor: function (a) { return '膀胱肿瘤'; },
+      modifiers: [o('非肌层浸润性', '非肌层浸润性'), o('肌层浸润性', '肌层浸润性'), o('合并感染'), o('合并血块潴留'), o('合并贫血'), o('上尿路积水')],
+      diff: '膀胱炎：尿频尿急尿痛、尿培养阳性；膀胱结石：排尿中断、影像见结石；肾/输尿管肿瘤：CTU 可见上尿路占位；前列腺增生出血：DRE 前列腺增大、PSA 可升高；腺性膀胱炎：膀胱镜活检鉴别。'
+    },
+    plan: [
+      o('TURBT', '经尿道膀胱肿瘤电切（TURBT）+ 病理'),
+      o('灌注', '术后膀胱灌注化疗（吉西他滨/表柔比星）'),
+      o('BCG', '高危非肌层浸润性肿瘤行 BCG 灌注'),
+      o('根治', '肌层浸润性肿瘤行根治性膀胱切除 + 尿流改道'),
+      o('新辅助', '新辅助化疗后评估手术'),
+      o('纠正贫血', '纠正贫血，必要时输血'),
+      o('抗感染', '控制尿路感染'),
+      o('戒烟', '戒烟及职业暴露防护'),
+      o('随访', '按风险分层制定膀胱镜随访计划')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.bc_clot === '有'; }, level: 'danger',
+        title: '血块潴留风险',
+        text: '血块可堵塞膀胱出口导致急性尿潴留与失血性休克；需留置三腔导尿管持续冲洗，必要时急诊清除血块。'
+      },
+      {
+        test: function (a) { return a.bc_flank === '有'; }, level: 'warn',
+        title: '上尿路积水',
+        text: '输尿管口受累或肌层浸润可能，需 CTU 评估上尿路并检查肾功能；严重积水需先引流。'
+      },
+      {
+        test: function (a) { return a.bc_weight === '有'; }, level: 'warn',
+        title: '体重下降',
+        text: '提示进展或转移，建议胸腹盆腔影像分期，评估营养状态。'
+      },
+      {
+        test: function (a) { return a.bc_hematuria_type === '镜下'; }, level: 'info',
+        title: '仅镜下血尿',
+        text: '镜下血尿同样需影像与膀胱镜评估，尤其吸烟、40 岁以上或有职业暴露者。'
+      }
+    ],
+    gaps: [
+      { when: function (a) { return a.bc_hematuria_type === '全程'; }, need: ['bc_clot'], text: '全程血尿：请补充有无血块及是否间歇性。' },
+      { when: function (a) { return a.bc_cystoscopy === '已行'; }, need: ['bc_path'], text: '已行膀胱镜：请记录病理类型、分级与浸润深度（分期依据）。' },
+      { when: function (a) { return true; }, need: ['wk_bc_cytology'], text: '建议记录尿脱落细胞学结果（无创辅助诊断）。' }
+    ]
+  }));
+
+  /* ======================================================================
+     4. 肾肿瘤
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'kidney',
+    name: '肾肿瘤',
+    abbr: 'RCC',
+    group: '泌尿系肿瘤',
+    desc: '肾占位：三联征、副肿瘤表现、转移症状与影像分期，注意静脉瘤栓体征。',
+    chief: {
+      sx: ['肾占位', '无痛性肉眼血尿', '腰部胀痛', '腹部包块'],
+      defaultSymptom: '肾占位'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      var sx = a.chiefSx.join('伴');
+      var how = a.rc_discovery === '体检' ? '体检发现' : '';
+      return '患者' + db(a) + how + (a.rc_side || '') + sx;
+    },
+    hpiDesc: '肾癌问诊重点：有无血尿/腰痛/腹部包块三联征、发热消瘦等副肿瘤表现、骨痛等转移症状及家族史。',
+    hpi: [
+      {
+        title: '发现经过与局部症状',
+        items: [
+          {
+            id: 'rc_side', type: 'choice', label: '侧别', req: true,
+            why: '侧别决定手术侧与影像重点',
+            opts: [o('左侧'), o('右侧'), o('双侧'), o('未明确', '')]
+          },
+          {
+            id: 'rc_discovery', type: 'choice', label: '发现方式', req: true,
+            why: '体检偶然发现占比高，需记录影像时间与大小变化',
+            opts: [o('体检', '体检'), o('因症就诊', '因症状就诊')]
+          },
+          {
+            id: 'rc_size', type: 'text', label: '影像测量大小',
+            why: '最大径影响 T 分期与术式（部分/根治）',
+            ph: '4.2 × 3.8 cm'
+          },
+          {
+            id: 'rc_hematuria', type: 'choice', label: '血尿', req: true,
+            why: '血尿提示肿瘤侵犯集合系统',
+            opts: [o('无', '无血尿'), o('镜下', '镜下血尿'), o('肉眼', '肉眼血尿')]
+          },
+          {
+            id: 'rc_pain', type: 'choice', label: '腰痛',
+            why: '胀痛可由肿瘤增大、包膜牵张或出血引起',
+            opts: [o('无', '无腰痛'), o('有', '腰部胀痛')]
+          },
+          {
+            id: 'rc_mass', type: 'choice', label: '腹部包块',
+            why: '可及包块提示肿瘤较大或晚期',
+            opts: [o('无', '未扪及腹部包块'), o('有', '可扪及腹部包块')]
+          }
+        ]
+      },
+      {
+        title: '全身与副肿瘤表现',
+        items: [
+          {
+            id: 'rc_fever', type: 'choice', label: '发热',
+            why: '肿瘤热或合并感染，需鉴别',
+            opts: [o('无', '无发热'), o('有', '有不明原因发热')]
+          },
+          {
+            id: 'rc_weight', type: 'choice', label: '体重下降/乏力',
+            why: '消耗性表现提示进展',
+            opts: [o('无', '体重无明显下降'), o('有', '体重下降、乏力')]
+          },
+          {
+            id: 'rc_paraneo', type: 'multi', label: '副肿瘤表现',
+            why: '高钙血症、红细胞增多、肝功能异常（Stauffer 综合征）可见于肾癌',
+            opts: [o('高钙血症'), o('红细胞增多'), o('肝功能异常'), o('高血压'), o('无', '')]
+          },
+          {
+            id: 'rc_metastasis', type: 'multi', label: '转移相关症状',
+            why: '骨痛、咳嗽咯血、头痛需警惕转移',
+            opts: [o('骨痛'), o('咳嗽/咯血'), o('头痛/神经系统症状'), o('腹部/腰背痛'), o('无', '')]
+          }
+        ]
+      },
+      {
+        title: '危险因素与既往史',
+        items: [
+          {
+            id: 'rc_smoke', type: 'text', label: '吸烟史',
+            why: '吸烟是肾癌明确的危险因素',
+            ph: '吸烟30年，20支/日', quick: ['不吸烟', '已戒烟']
+          },
+          {
+            id: 'rc_obesity', type: 'choice', label: '超重/肥胖',
+            why: '肥胖与肾癌风险相关',
+            opts: [o('否', '体重正常'), o('是', '超重/肥胖（BMI≥24）')]
+          },
+          {
+            id: 'rc_htn', type: 'choice', label: '高血压',
+            why: '高血压及其治疗与肾癌风险相关',
+            opts: [o('无', '无高血压'), o('有', '有高血压病史')]
+          },
+          {
+            id: 'rc_dialysis', type: 'choice', label: '慢性肾病/透析',
+            why: '获得性囊性肾病相关肾癌风险显著升高',
+            opts: [o('无', '无慢性肾病及透析史'), o('有', '长期透析/获得性囊性肾病')]
+          },
+          {
+            id: 'rc_family', type: 'choice', label: '家族史/遗传综合征',
+            why: 'VHL、结节性硬化等遗传综合征需筛查多发病灶',
+            opts: [o('无', '无肾癌家族史'), o('有', '有肾癌家族史/遗传综合征')]
+          },
+          {
+            id: 'rc_occupation', type: 'text', label: '职业暴露',
+            why: '镉、石棉、三氯乙烯等职业暴露增加风险',
+            ph: '无特殊；如接触镉/石棉/三氯乙烯请注明'
+          }
+        ]
+      },
+      {
+        title: '一般情况',
+        items: [{
+          id: 'rc_general', type: 'text', label: '一般情况', req: true, rows: 2,
+          why: '体力状态（ECOG）影响治疗选择',
+          ph: '精神可，食欲可，体重无明显变化，体力状态良好。',
+          quick: ['精神可，食欲可，体重无明显变化']
+        }]
+      }
+    ],
+    exam: [
+      {
+        title: '腹部与泌尿外科查体',
+        lead: '专科查体：',
+        items: [
+          {
+            id: 'exam_rc_mass', type: 'choice', label: '腹部包块', req: true,
+            why: '记录包块部位、大小、活动度与随呼吸移动',
+            opts: [o('未及', '双季肋区未扪及包块'), o('可及', '可扪及腹部包块')]
+          },
+          {
+            id: 'exam_rc_flank', type: 'choice', label: '肾区叩击痛',
+            why: '叩痛提示肿瘤出血或梗阻',
+            opts: [o('无', '双肾区无叩击痛'), o('左', '左肾区叩击痛'), o('右', '右肾区叩击痛')]
+          },
+          {
+            id: 'exam_rc_varicocele', type: 'choice', label: '精索静脉',
+            why: '左肾静脉瘤栓可致左侧精索静脉曲张（平卧不消失）',
+            when: function (a, ctx) { return !ctx || !ctx.patient || ctx.patient.sex === '男'; },
+            opts: [opt('无', '双侧精索静脉未见曲张'), opt('有', '左侧精索静脉曲张，平卧不消失', { pos: '平卧不消失的左精索静脉曲张需警惕肾静脉/下腔静脉瘤栓，建议增强 CT/MRI 评估。' })]
+          },
+          {
+            id: 'exam_rc_edema', type: 'choice', label: '下肢水肿',
+            why: '下腔静脉受压/瘤栓可致下肢水肿',
+            opts: [o('无', '双下肢无水肿'), o('有', '双下肢水肿')]
+          },
+          {
+            id: 'exam_rc_lymph', type: 'choice', label: '浅表淋巴结',
+            why: '锁骨上/腹股沟淋巴结肿大提示转移',
+            opts: [o('未及', '浅表淋巴结未及肿大'), o('肿大', '可及肿大淋巴结')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_rc_ct', name: '腹部增强 CT / MRI', ph: '右肾下极 4.2cm 强化占位，考虑肾细胞癌', key: true, why: '增强影像评估肿瘤大小、强化、静脉瘤栓与分期' },
+      { id: 'wk_rc_chest', name: '胸部 CT', ph: '双肺未见转移灶', key: true },
+      { id: 'wk_rc_cbc', name: '血常规', ph: 'Hb 118 g/L，WBC 6.8×10⁹/L' },
+      { id: 'wk_rc_cr', name: '肾功能 + 电解质', ph: '肌酐 96 μmol/L，eGFR 78 ml/min', key: true },
+      { id: 'wk_rc_ca', name: '血钙 / 肝功能', ph: '血钙 2.4 mmol/L，ALT 28 U/L' },
+      { id: 'wk_rc_esr', name: 'ESR / CRP', ph: 'ESR 28 mm/h，CRP 8 mg/L' },
+      { id: 'wk_rc_bone', name: '骨扫描（必要时）', ph: '未见骨转移' },
+      { id: 'wk_rc_biopsy', name: '穿刺活检（可选）', ph: '如已行：透明细胞癌，Fuhrman II 级' }
+    ],
+    dx: {
+      base: '肾细胞癌',
+      baseFor: function (a) {
+        var s = (a.rc_side === '左侧' || a.rc_side === '右侧') ? a.rc_side : '';
+        return s + '肾细胞癌';
+      },
+      modifiers: [o('合并下腔静脉瘤栓'), o('合并转移'), o('合并肾功能不全'), o('合并出血'), o('双侧病变')],
+      diff: '肾囊肿：水样密度、无强化；肾错构瘤：含脂肪密度；肾盂癌：位于集合系统、增强后延迟强化；肾上腺肿瘤：位于肾上腺区；肾转移瘤：多发病灶、有原发肿瘤史。'
+    },
+    plan: [
+      o('部分切除', '保留肾单位手术（肾部分切除术）'),
+      o('根治切除', '根治性肾切除术（腹腔镜/机器人）'),
+      o('消融', '影像引导下消融（小肿瘤、手术高危）'),
+      o('靶向', '靶向治疗（晚期/转移性）'),
+      o('免疫', '免疫治疗（晚期/转移性）'),
+      o('术前评估', '术前评估心、肺、肾功能及麻醉风险'),
+      o('随访', '术后影像随访（胸部+腹部）')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.exam_rc_varicocele === '有'; }, level: 'danger',
+        title: '左精索静脉曲张（平卧不消失）',
+        text: '提示肾静脉或下腔静脉瘤栓可能，需增强 CT/MRI 明确瘤栓范围，影响手术方案与麻醉风险。'
+      },
+      {
+        test: function (a) { return !!a.rc_metastasis && a.rc_metastasis.length > 0; }, level: 'warn',
+        title: '疑似转移',
+        text: '完善胸腹盆腔影像与骨扫描/PSMA PET，必要时多学科会诊制定系统治疗方案。'
+      },
+      {
+        test: function (a) { return !!(a.rc_paraneo && a.rc_paraneo.indexOf('高钙血症') >= 0); }, level: 'warn',
+        title: '高钙血症',
+        text: '补液、纠正电解质，监测肾功能与心电图；高钙可致意识改变与心律失常。'
+      }
+    ],
+    gaps: [
+      { when: function (a) { return a.rc_hematuria === '肉眼'; }, need: ['rc_pain'], text: '肉眼血尿：请补充有无腰痛及血块。' },
+      { when: function (a) { return a.rc_discovery === '体检'; }, need: ['rc_size'], text: '体检发现：请记录影像测量的最大径，用于 T 分期与术式选择。' },
+      { when: function (a) { return true; }, need: ['wk_rc_ct', 'wk_rc_chest'], text: '肾癌分期依赖增强影像与胸部 CT，请补充结果。' }
+    ]
+  }));
+
+  /* ======================================================================
+     5. 前列腺癌
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'pca',
+    name: '前列腺癌',
+    abbr: 'PCa',
+    group: '泌尿系肿瘤',
+    sex: 'male',
+    desc: 'PSA 升高/穿刺确诊：PSA 动态、Gleason、DRE 与转移症状，风险分层。',
+    chief: {
+      sx: ['PSA 升高', '排尿困难', '骨痛', '体检发现前列腺结节', '血尿'],
+      defaultSymptom: 'PSA 升高'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      var sx = a.chiefSx.join('伴');
+      var psa = a.pc_psa ? '（PSA ' + a.pc_psa + ' ng/ml）' : '';
+      return '患者' + db(a) + '因' + sx + psa + '就诊';
+    },
+    hpiDesc: '前列腺癌问诊重点：PSA 数值与变化速度、穿刺病理 Gleason、DRE 结节、骨痛等转移表现及家族史。',
+    hpi: [
+      {
+        title: '发现与 PSA',
+        items: [
+          {
+            id: 'pc_psa', type: 'num', label: 'PSA', unit: 'ng/ml', req: true,
+            why: 'PSA 水平、增速与游离比是风险分层核心',
+            p: 'PSA {v} ng/ml'
+          },
+          {
+            id: 'pc_psa_trend', type: 'choice', label: 'PSA 变化',
+            why: '快速上升提示侵袭性肿瘤',
+            opts: [o('稳定', 'PSA 长期稳定'), o('上升', 'PSA 进行性上升'), o('未知', '既往未监测')]
+          },
+          {
+            id: 'pc_dre', type: 'choice', label: '直肠指检结节', req: true,
+            why: '结节部位、硬度与活动度影响穿刺策略',
+            opts: [o('未及', 'DRE 未及结节'), opt('可及', 'DRE 可及结节', { pos: '记录结节部位、大小、硬度、是否固定；建议 mpMRI + 靶向穿刺。' })]
+          },
+          {
+            id: 'pc_biopsy', type: 'choice', label: '前列腺穿刺', req: true,
+            why: '穿刺病理是确诊依据',
+            opts: [o('未穿刺', '尚未行前列腺穿刺'), o('已穿刺', '已行前列腺穿刺')]
+          },
+          {
+            id: 'pc_gleason', type: 'text', label: 'Gleason 评分 / ISUP 分组',
+            when: function (a) { return a.pc_biopsy === '已穿刺'; },
+            why: 'Gleason 是风险分层与治疗选择的关键',
+            ph: 'Gleason 4+3=7，ISUP 3 组；12 针中 4 针阳性'
+          }
+        ]
+      },
+      {
+        title: '局部与排尿症状',
+        items: [
+          {
+            id: 'pc_luts', type: 'multi', label: '下尿路症状',
+            why: '局部进展可致梗阻，影响治疗顺序',
+            opts: [o('尿频'), o('夜尿增多'), o('排尿困难'), o('血尿'), o('尿潴留'), o('无', '')]
+          },
+          {
+            id: 'pc_retention', type: 'choice', label: '尿潴留',
+            why: '梗阻明显者需先解除梗阻再放疗/手术',
+            opts: [o('无', '无尿潴留'), o('有', '曾发生尿潴留')]
+          },
+          {
+            id: 'pc_hematuria', type: 'choice', label: '血尿',
+            why: '血尿需排除膀胱侵犯或双原发肿瘤',
+            opts: [o('无', '无血尿'), o('有', '有血尿')]
+          }
+        ]
+      },
+      {
+        title: '转移相关症状',
+        items: [
+          {
+            id: 'pc_bone_pain', type: 'choice', label: '骨痛', req: true,
+            why: '骨转移最常见，记录部位与夜间痛',
+            opts: [o('无', '无骨痛'), o('有', '有骨痛')]
+          },
+          {
+            id: 'pc_bone_site', type: 'text', label: '骨痛部位与特点',
+            when: function (a) { return a.pc_bone_pain === '有'; },
+            why: '记录部位、是否夜间痛、有无病理性骨折',
+            ph: '腰骶部持续性疼痛，夜间明显'
+          },
+          {
+            id: 'pc_neuro', type: 'choice', label: '神经受压症状',
+            why: '脊髓压迫属急症，需立即处理',
+            opts: [o('无', '无下肢麻木无力及大小便障碍'), opt('有', '下肢麻木无力/大小便障碍', { pos: '警惕脊髓压迫：立即行脊柱 MRI，急诊减压/激素治疗。' })]
+          },
+          {
+            id: 'pc_weight', type: 'choice', label: '体重下降',
+            why: '晚期消耗表现',
+            opts: [o('无', '体重无明显下降'), o('有', '体重明显下降')]
+          }
+        ]
+      },
+      {
+        title: '既往史与家族史',
+        items: [
+          {
+            id: 'pc_family', type: 'choice', label: '家族史',
+            why: '父亲/兄弟患前列腺癌风险增加 2–3 倍',
+            opts: [o('无', '无前列腺癌家族史'), o('有', '有前列腺癌家族史')]
+          },
+          {
+            id: 'pc_hormone', type: 'text', label: '雄激素/保健品使用',
+            why: '外源性雄激素可能促进肿瘤进展',
+            ph: '无；如使用睾酮制剂/保健品请注明'
+          },
+          {
+            id: 'pc_general', type: 'text', label: '一般情况', req: true, rows: 2,
+            why: '体力状态决定能否耐受手术/系统治疗',
+            ph: '精神可，食欲可，体重无明显变化，日常活动正常。',
+            quick: ['精神可，食欲可，体重无明显变化，日常活动正常']
+          }
+        ]
+      }
+    ],
+    exam: [
+      {
+        title: '直肠指检与淋巴结',
+        lead: '直肠指检：',
+        items: [
+          {
+            id: 'exam_pc_size', type: 'choice', label: '前列腺大小', req: true,
+            why: '记录增大程度',
+            opts: [o('正常', '前列腺大小正常'), o('I度', '前列腺I度增大'), o('II度', '前列腺II度增大'), o('III度', '前列腺III度增大'), o('IV度', '前列腺IV度增大')]
+          },
+          {
+            id: 'exam_pc_texture', type: 'choice', label: '质地', req: true,
+            why: '质硬、结节、边界不清提示癌',
+            opts: [opt('质韧', '质韧'), opt('质硬', '质硬', { pos: '质硬结节高度可疑前列腺癌，需 mpMRI + 穿刺。' })]
+          },
+          {
+            id: 'exam_pc_nodule', type: 'choice', label: '结节与活动度', req: true,
+            why: '固定、边界不清提示包膜外侵犯',
+            opts: [o('无', '未及结节，活动度好'), o('可及', '可及结节'), o('固定', '结节固定，边界不清')]
+          },
+          {
+            id: 'exam_pc_lymph', type: 'choice', label: '淋巴结',
+            why: '髂血管旁/腹股沟淋巴结转移',
+            opts: [o('未及', '未及肿大淋巴结'), o('肿大', '可及肿大淋巴结')]
+          },
+          {
+            id: 'exam_pc_bone', type: 'choice', label: '骨骼压痛',
+            why: '脊柱、骨盆叩击痛提示骨转移',
+            opts: [o('无', '脊柱及骨盆无明显压痛'), o('有', '脊柱/骨盆叩击痛')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_pc_psa', name: 'tPSA / fPSA', ph: 'tPSA 18.6 ng/ml，fPSA 2.1 ng/ml，f/t 0.11', key: true },
+      { id: 'wk_pc_mri', name: '前列腺 mpMRI', ph: 'PI-RADS 5，右侧外周带 1.4cm 病灶，包膜外侵犯可能', key: true },
+      { id: 'wk_pc_biopsy', name: '穿刺病理 + Gleason', ph: 'Gleason 4+3=7，12 针中 4 针阳性', key: true },
+      { id: 'wk_pc_bone', name: '骨扫描 / PSMA PET', ph: '未见骨转移', key: true },
+      { id: 'wk_pc_lab', name: '血常规 / 肝肾功能 / 睾酮', ph: 'Hb 132 g/L，肌酐 90 μmol/L，睾酮 4.8 ng/ml' },
+      { id: 'wk_pc_urine', name: '尿常规', ph: 'RBC 3/HP，WBC 2/HP' }
+    ],
+    dx: {
+      base: '前列腺癌',
+      modifiers: [o('低危', '低危'), o('中危', '中危'), o('高危', '高危'), o('极高危', '极高危'), o('合并骨转移'), o('合并尿潴留'), o('合并血尿')],
+      diff: '良性前列腺增生：PSA 多正常、DRE 质韧无结节；前列腺炎：EPS 白细胞增多、PSA 可一过性升高；前列腺肉瘤：年轻、生长迅速；尿道狭窄：排尿困难但 PSA 正常。'
+    },
+    plan: [
+      o('主动监测', '低危患者主动监测（PSA + 影像 + 重复穿刺）'),
+      o('根治手术', '根治性前列腺切除术（机器人/腹腔镜）'),
+      o('放疗', '根治性放疗 / 近距离治疗'),
+      o('内分泌', '雄激素剥夺治疗（ADT）'),
+      o('新型内分泌', '新型内分泌治疗（阿比特龙/恩扎卢胺等）'),
+      o('化疗', '多西他赛化疗（转移性去势敏感/抵抗）'),
+      o('骨保护', '骨保护治疗（唑来膦酸/地舒单抗）'),
+      o('MDT', '泌尿肿瘤 MDT 讨论'),
+      o('随访', '规律随访 PSA、影像与骨相关事件')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.pc_neuro === '有'; }, level: 'danger',
+        title: '疑似脊髓压迫',
+        text: '立即行全脊柱 MRI，急诊联系骨科/神经外科与放疗科；按医嘱使用糖皮质激素，避免延误。'
+      },
+      {
+        test: function (a) { return a.pc_psa && Number(a.pc_psa) > 100; }, level: 'warn',
+        title: 'PSA 显著升高',
+        text: '高度提示转移，建议 PSMA PET/CT 或骨扫描 + 胸腹盆腔影像完成分期。'
+      },
+      {
+        test: function (a) { return a.pc_biopsy === '已穿刺' && !a.pc_gleason; }, level: 'info',
+        title: '病理信息缺失',
+        text: '记录 Gleason 评分与 ISUP 分组，这是风险分层与治疗决策的核心依据。'
+      }
+    ],
+    gaps: [
+      { when: function (a) { return a.pc_biopsy === '已穿刺'; }, need: ['pc_gleason'], text: '已穿刺：请补充 Gleason 评分 / ISUP 分组。' },
+      { when: function (a) { return a.pc_bone_pain === '有'; }, need: ['pc_neuro'], text: '骨痛阳性：请补充有无下肢麻木无力及大小便障碍（脊髓压迫筛查）。' },
+      { when: function (a) { return true; }, need: ['wk_pc_mri', 'wk_pc_bone'], text: '前列腺癌分期：建议记录 mpMRI 与骨扫描/PSMA PET 结果。' }
+    ]
+  }));
+})();
+
+</script>
+<script>
+/* ==========================================================================
+   病种模板 · 感染、男科与通用模板
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var DISEASES = window.URO_DISEASES;
+  var U = window.URO;
+  var mk = U.mk, o = U.o, opt = U.opt, fd = U.fd, db = U.db;
+
+  /* ======================================================================
+     6. 泌尿系感染
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'uti',
+    name: '泌尿系感染',
+    abbr: 'UTI',
+    group: '结石与感染',
+    desc: '急性肾盂肾炎/膀胱炎/复杂性尿感：感染严重度、梗阻因素与脓毒症预警。',
+    chief: {
+      sx: ['发热伴腰痛', '尿频尿急尿痛', '寒战高热', '肉眼血尿', '下腹坠痛'],
+      defaultSymptom: '发热伴腰痛'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      return '患者' + db(a) + (a.uti_trigger || '') + '出现' + a.chiefSx.join('伴');
+    },
+    hpiDesc: '尿感问诊重点：体温与寒战、腰痛/膀胱刺激征、有无梗阻与留置导管、近期抗生素使用及脓毒症表现。',
+    hpi: [
+      {
+        title: '起病与发热',
+        items: [
+          {
+            id: 'uti_trigger', type: 'choice', label: '起病诱因', noNarr: true,
+            why: '憋尿、性生活、导尿操作是常见诱因',
+            opts: [o('无明显诱因'), o('憋尿后'), o('性生活后'), o('导尿/操作后'), o('受凉后')]
+          },
+          {
+            id: 'uti_temp', type: 'num', label: '最高体温', unit: '℃', req: true,
+            why: '体温高度与热型帮助判断感染严重度',
+            p: '最高体温{v}℃'
+          },
+          {
+            id: 'uti_chills', type: 'choice', label: '寒战', req: true,
+            why: '寒战高热提示菌血症/脓毒症风险',
+            opts: [o('无', '无寒战'), opt('有', '伴寒战', { pos: '寒战高热提示血流感染，需留取血培养并评估脓毒症。' })]
+          },
+          {
+            id: 'uti_onset', type: 'choice', label: '起病方式',
+            why: '急性起病多见；缓慢起病需考虑结核等特殊感染',
+            opts: [o('急', '急性起病'), o('缓', '缓慢起病')]
+          }
+        ]
+      },
+      {
+        title: '局部症状',
+        items: [
+          {
+            id: 'uti_flank', type: 'choice', label: '腰痛/肾区痛', req: true,
+            why: '腰痛提示上尿路感染（肾盂肾炎）',
+            opts: [o('无', '无腰痛'), o('左', '左侧腰痛'), o('右', '右侧腰痛'), o('双', '双侧腰痛')]
+          },
+          {
+            id: 'uti_luts', type: 'multi', label: '膀胱刺激征', req: true,
+            why: '尿频、尿急、尿痛是膀胱炎核心表现',
+            opts: [o('尿频'), o('尿急'), o('尿痛'), o('排尿困难'), o('无', '')]
+          },
+          {
+            id: 'uti_hematuria', type: 'choice', label: '血尿',
+            why: '感染可致镜下/肉眼血尿，持续血尿需排除肿瘤',
+            opts: [o('无', '无血尿'), o('镜下', '镜下血尿'), o('肉眼', '肉眼血尿')]
+          },
+          {
+            id: 'uti_nausea', type: 'choice', label: '恶心呕吐',
+            why: '呕吐致脱水，影响补液与口服给药',
+            opts: [o('无', '无恶心呕吐'), o('有', '伴恶心呕吐')]
+          }
+        ]
+      },
+      {
+        title: '复杂因素与脓毒症筛查',
+        items: [
+          {
+            id: 'uti_catheter', type: 'choice', label: '留置导管/支架', req: true,
+            why: '导管相关感染需更换或拔除导管',
+            opts: [o('无', '无留置导尿及支架'), o('导尿', '留置导尿管'), o('支架', '留置输尿管支架')]
+          },
+          {
+            id: 'uti_stone', type: 'choice', label: '合并结石/梗阻', req: true,
+            why: '梗阻不解除，单纯抗感染难以奏效',
+            opts: [opt('无', '无结石及梗阻'), opt('有', '合并结石/梗阻', { pos: '梗阻性感染需尽早引流（支架/肾造瘘），否则易进展为脓毒症。' })]
+          },
+          {
+            id: 'uti_dm', type: 'choice', label: '糖尿病',
+            why: '糖尿病控制不佳易发生复杂性尿感、气肿性肾盂肾炎',
+            opts: [o('无', '无糖尿病'), o('有', '有糖尿病')]
+          },
+          {
+            id: 'uti_immuno', type: 'choice', label: '免疫抑制',
+            why: '激素、化疗、移植后感染风险高',
+            opts: [o('无', '无免疫抑制'), o('有', '免疫抑制状态')]
+          },
+          {
+            id: 'uti_pregnant', type: 'choice', label: '妊娠',
+            when: function (a, ctx) { return ctx && ctx.patient && ctx.patient.sex === '女'; },
+            why: '妊娠期尿感需选择安全抗生素并警惕早产',
+            opts: [o('否', '非妊娠期'), o('是', '妊娠期')]
+          },
+          {
+            id: 'uti_sepsis', type: 'multi', label: '脓毒症表现',
+            why: '低血压、意识改变、呼吸急促提示脓毒症，需立即复苏',
+            opts: [o('血压下降'), o('意识改变'), o('呼吸急促'), o('皮肤花斑/少尿'), o('无', '')]
+          },
+          {
+            id: 'uti_abx', type: 'choice', label: '近期抗生素',
+            why: '影响经验性用药与培养结果判读',
+            opts: [o('未用', '未使用抗生素'), o('经验性', '已用经验性抗生素'), o('目标', '已根据药敏调整')]
+          },
+          {
+            id: 'uti_recurrent', type: 'choice', label: '反复发作',
+            why: '每年≥3次提示复发性尿感，需查找诱因',
+            opts: [o('无', '首次发作'), o('有', '反复发作（每年≥3次）')]
+          }
+        ]
+      },
+      {
+        title: '一般情况',
+        items: [{
+          id: 'uti_general', type: 'text', label: '一般情况', req: true, rows: 2,
+          why: '食欲、饮水、尿量反映脱水与全身状态',
+          ph: '精神稍差，食欲下降，饮水少，尿量偏少。',
+          quick: ['精神可，食欲可，尿量正常']
+        }]
+      }
+    ],
+    exam: [
+      {
+        title: '感染相关查体',
+        lead: '专科查体：',
+        items: [
+          {
+            id: 'exam_uti_flank', type: 'choice', label: '肾区叩击痛', req: true,
+            why: '肾区叩痛是肾盂肾炎的重要体征',
+            opts: [o('无', '双肾区无叩击痛'), o('左', '左肾区叩击痛'), o('右', '右肾区叩击痛'), o('双', '双肾区叩击痛')]
+          },
+          {
+            id: 'exam_uti_bladder', type: 'choice', label: '膀胱区压痛',
+            why: '膀胱炎可有耻骨上压痛',
+            opts: [o('无', '膀胱区无压痛'), o('有', '膀胱区压痛')]
+          },
+          {
+            id: 'exam_uti_abdomen', type: 'choice', label: '腹部体征',
+            why: '腹肌紧张需排除急腹症',
+            opts: [o('软', '腹软，无压痛及反跳痛'), o('压痛', '腹部压痛'), o('肌紧张', '腹肌紧张、反跳痛')]
+          },
+          {
+            id: 'exam_uti_skin', type: 'choice', label: '皮肤/循环',
+            why: '花斑、毛细血管再充盈延迟提示休克',
+            opts: [o('正常', '皮肤温暖，毛细血管再充盈正常'), o('花斑', '皮肤花斑、四肢湿冷')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_uti_urine', name: '尿常规', ph: 'WBC 满视野/HP，亚硝酸盐阳性，RBC 10/HP', key: true },
+      { id: 'wk_uti_culture', name: '尿培养 + 药敏', ph: '大肠埃希菌，对头孢曲松敏感', key: true },
+      { id: 'wk_uti_blood', name: '血培养（发热时）', ph: '大肠埃希菌生长', why: '寒战高热者应在抗生素前留取' },
+      { id: 'wk_uti_cbc', name: '血常规 + CRP/PCT', ph: 'WBC 14.2×10⁹/L，CRP 86 mg/L，PCT 1.2 ng/ml', key: true },
+      { id: 'wk_uti_cr', name: '肾功能 + 电解质', ph: '肌酐 110 μmol/L，钾 3.8 mmol/L' },
+      { id: 'wk_uti_us', name: '泌尿系超声', ph: '右肾轻度积水，右输尿管上段结石 6mm', key: true, why: '评估梗阻与结石' },
+      { id: 'wk_uti_ct', name: '腹部 CT（必要时）', ph: '右肾周渗出，右输尿管结石' }
+    ],
+    dx: {
+      base: '急性肾盂肾炎',
+      modifiers: [o('合并梗阻'), o('合并结石'), o('合并糖尿病'), o('脓毒症'), o('复发性尿路感染')],
+      diff: '急性膀胱炎：无发热及腰痛；肾结石/输尿管结石：绞痛伴血尿、影像见结石；急性阑尾炎：转移性右下腹痛；盆腔炎：下腹痛、宫颈举痛；肾结核：无菌性脓尿、慢性病程。'
+    },
+    plan: [
+      o('抗感染', '经验性抗感染（三代头孢/喹诺酮，按当地耐药情况）'),
+      o('药敏调整', '根据尿培养/血培养药敏调整抗生素'),
+      o('补液', '补液、维持尿量，纠正电解质紊乱'),
+      o('退热', '退热、对症支持'),
+      o('引流', '梗阻者急诊引流（输尿管支架/肾造瘘）'),
+      o('复查', '复查尿常规、尿培养及肾功能'),
+      o('影像', '感染控制后评估结石/梗阻原因'),
+      o('随访', '宣教饮水、排尿习惯，减少复发')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.uti_stone === '有' && a.uti_temp && Number(a.uti_temp) >= 38; }, level: 'danger',
+        title: '梗阻性感染',
+        text: '发热 + 梗阻属泌尿外科急症，单用抗生素不能替代引流；尽早行输尿管支架或肾造瘘，留取培养。'
+      },
+      {
+        test: function (a) { return !!a.uti_sepsis && a.uti_sepsis.filter(function (x) { return x !== '无'; }).length > 0; }, level: 'danger',
+        title: '脓毒症预警',
+        text: '立即评估生命体征、乳酸与尿量，按脓毒症集束化治疗：液体复苏、广谱抗生素、控制感染源。'
+      },
+      {
+        test: function (a) { return a.uti_catheter !== '无'; }, level: 'warn',
+        title: '导管相关感染',
+        text: '尽量拔除或更换导管；留取更换后标本；无症状菌尿一般不需治疗。'
+      },
+      {
+        test: function (a) { return a.uti_pregnant === '是'; }, level: 'warn',
+        title: '妊娠期尿感',
+        text: '选择妊娠期安全抗生素（如头孢类），避免喹诺酮与磺胺；监测体温与宫缩，必要时产科会诊。'
+      }
+    ],
+    gaps: [
+      { when: function (a) { return a.uti_temp && Number(a.uti_temp) >= 38.5; }, need: ['wk_uti_blood'], text: '高热：建议抗生素前留取血培养。' },
+      { when: function (a) { return a.uti_stone === '有'; }, need: ['wk_uti_us'], text: '合并结石/梗阻：需影像确认梗阻部位与程度。' },
+      { when: function (a) { return !a.uti_catheter; }, need: ['uti_catheter'], text: '请确认有无留置导尿或输尿管支架（复杂尿感的关键因素）。' }
+    ]
+  }));
+
+  /* ======================================================================
+     7. 慢性前列腺炎 / 慢性盆腔疼痛综合征
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'cpps',
+    name: '慢性前列腺炎 / 盆腔疼痛',
+    abbr: 'CPPS',
+    group: '排尿功能障碍',
+    sex: 'male',
+    desc: '病程≥3个月的会阴/盆腔疼痛伴排尿症状：疼痛地图、心理与性功能评估。',
+    chief: {
+      sx: ['会阴部疼痛', '下腹坠痛', '尿频尿急', '排尿不适', '睾丸疼痛'],
+      defaultSymptom: '会阴部疼痛'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      return '患者' + db(a) + '无明显诱因出现' + a.chiefSx.join('、');
+    },
+    hpiDesc: '慢性前列腺炎问诊重点：疼痛部位与性质、排尿症状、性功能与心理状态、诱因及既往治疗反应。',
+    hpi: [
+      {
+        title: '疼痛评估',
+        items: [
+          {
+            id: 'cp_pain_site', type: 'multi', label: '疼痛部位', req: true,
+            why: '疼痛地图有助于分型与治疗定位',
+            opts: [o('会阴'), o('下腹/耻骨上'), o('睾丸/阴囊'), o('腰骶部'), o('阴茎/尿道'), o('肛周'), o('大腿内侧')]
+          },
+          {
+            id: 'cp_pain_nrs', type: 'nrs', label: '疼痛评分（NRS）', req: true,
+            why: '量化疼痛，便于随访比较'
+          },
+          {
+            id: 'cp_pain_type', type: 'choice', label: '疼痛性质',
+            why: '胀痛/刺痛/烧灼感提示不同机制',
+            opts: [o('胀痛'), o('刺痛'), o('烧灼感'), o('坠痛')]
+          },
+          {
+            id: 'cp_aggravate', type: 'multi', label: '加重因素',
+            why: '久坐、饮酒、辛辣、憋尿是常见诱因',
+            opts: [o('久坐'), o('饮酒'), o('辛辣饮食'), o('憋尿'), o('性生活后'), o('劳累'), o('无明确诱因', '')]
+          },
+          {
+            id: 'cp_pain_relief', type: 'choice', label: '缓解因素',
+            why: '排尿/热敷后缓解提示与盆底紧张相关',
+            opts: [o('排尿后缓解', '排尿后缓解'), o('热敷后缓解', '热敷后缓解'), o('无明显缓解', '无明显缓解')]
+          }
+        ]
+      },
+      {
+        title: '排尿与伴随症状',
+        items: [
+          {
+            id: 'cp_luts', type: 'multi', label: '排尿症状', req: true,
+            why: '尿频、尿急、尿不尽、排尿灼热常见',
+            opts: [o('尿频'), o('尿急'), o('尿痛/灼热'), o('尿不尽'), o('排尿等待'), o('无', '')]
+          },
+          {
+            id: 'cp_sexual', type: 'multi', label: '性功能症状',
+            why: '勃起功能障碍、早泄、射精痛影响生活质量',
+            opts: [o('勃起功能障碍'), o('早泄'), o('射精痛'), o('性欲下降'), o('无', '')]
+          },
+          {
+            id: 'cp_psych', type: 'multi', label: '精神心理',
+            why: '焦虑、抑郁与 CPPS 相互加重，需同步干预',
+            opts: [o('焦虑'), o('抑郁'), o('失眠'), o('过度关注症状'), o('无', '')]
+          },
+          {
+            id: 'cp_uti', type: 'choice', label: '尿路感染史',
+            why: '反复感染可诱发/加重症状',
+            opts: [o('无', '无明确尿路感染史'), o('有', '有反复尿路感染史')]
+          }
+        ]
+      },
+      {
+        title: '诊治经过与一般情况',
+        items: [
+          {
+            id: 'cp_treat', type: 'multi', label: '既往治疗',
+            why: '抗生素、α受体阻滞剂、物理治疗的反应帮助判断类型',
+            opts: [o('未治疗', '未予特殊治疗'), o('抗生素'), o('α受体阻滞剂'), o('中成药/中药'), o('物理治疗'), o('心理治疗')]
+          },
+          {
+            id: 'cp_treat_effect', type: 'choice', label: '治疗反应',
+            when: function (a) { return Array.isArray(a.cp_treat) && a.cp_treat.indexOf('未治疗') < 0; },
+            why: '反复无效需重新评估诊断与盆底肌功能',
+            opts: [o('明显缓解', '治疗后明显缓解'), o('部分缓解', '部分缓解'), o('无效', '反复治疗无效')]
+          },
+          {
+            id: 'cp_general', type: 'text', label: '一般情况', req: true, rows: 2,
+            why: '睡眠、情绪、工作压力影响症状感知',
+            ph: '精神可，睡眠欠佳，食欲可，体重无明显变化。',
+            quick: ['精神可，睡眠可，食欲可']
+          }
+        ]
+      }
+    ],
+    exam: [
+      {
+        title: '专科查体',
+        lead: '专科查体：',
+        items: [
+          {
+            id: 'exam_cp_dre', type: 'choice', label: '前列腺触诊', req: true,
+            why: '前列腺压痛、质地不均支持炎症',
+            opts: [o('正常', '前列腺大小正常，质韧，无压痛'), o('压痛', '前列腺压痛'), o('不均', '质地不均，可及结节')]
+          },
+          {
+            id: 'exam_cp_pelvic', type: 'choice', label: '盆底肌',
+            why: '盆底肌紧张/压痛是 CPPS 常见体征',
+            opts: [o('正常', '盆底肌无明显紧张'), o('紧张', '盆底肌紧张、压痛')]
+          },
+          {
+            id: 'exam_cp_varicocele', type: 'choice', label: '阴囊内容物',
+            why: '排除精索静脉曲张、附睾炎、睾丸肿瘤',
+            opts: [o('正常', '双侧睾丸、附睾未见异常'), o('异常', '阴囊内容物异常')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_cp_urine', name: '尿常规', ph: 'WBC 2/HP，RBC 0/HP' },
+      { id: 'wk_cp_eps', name: '前列腺按摩液（EPS）常规 + 培养', ph: 'WBC 12/HP，卵磷脂小体减少；培养阴性', key: true },
+      { id: 'wk_cp_semen', name: '精液分析（必要时）', ph: '精子浓度 45×10⁶/ml，活力正常' },
+      { id: 'wk_cp_us', name: '泌尿系 + 阴囊超声', ph: '前列腺 28ml，回声不均；双侧睾丸未见异常' },
+      { id: 'wk_cp_psa', name: 'PSA（>40 岁）', ph: 'tPSA 1.2 ng/ml' }
+    ],
+    dx: {
+      base: '慢性前列腺炎/慢性盆腔疼痛综合征',
+      modifiers: [o('III A 型（炎症型）'), o('III B 型（非炎症型）'), o('合并焦虑'), o('合并精索静脉曲张')],
+      diff: '良性前列腺增生：年龄较大、前列腺增大、排尿梗阻为主；前列腺癌：PSA 升高、DRE 结节；尿道炎：尿道分泌物、病原学阳性；膀胱过度活动症：以尿急为主；盆底肌筋膜疼痛综合征：盆底压痛明显；精索静脉曲张：阴囊坠胀、Valsalva 加重。'
+    },
+    plan: [
+      o('α受体阻滞剂', 'α受体阻滞剂（如坦索罗辛）4–6 周'),
+      o('抗炎', '非甾体抗炎药/植物制剂'),
+      o('抗生素', '根据 EPS/精液培养选择抗生素（III A 型）'),
+      o('物理治疗', '盆底肌物理治疗/生物反馈'),
+      o('心理', '心理评估与必要干预'),
+      o('生活方式', '避免久坐、饮酒、辛辣，规律性生活'),
+      o('随访', '4–6 周随访症状评分')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.exam_cp_dre === '不均'; }, level: 'warn',
+        title: '前列腺质地不均/结节',
+        text: '需查 PSA 并考虑前列腺穿刺，排除前列腺癌。'
+      },
+      {
+        test: function (a) { return !!a.cp_psych && a.cp_psych.filter(function (x) { return x !== '无'; }).length > 0; }, level: 'info',
+        title: '心理因素',
+        text: '焦虑/抑郁会放大症状，建议同时进行心理评估与干预，避免反复无指征使用抗生素。'
+      },
+      {
+        test: function (a) { return a.duration && String(a.duration.v) !== '' && a.duration.u === '月' && Number(a.duration.v) < 3; }, level: 'info',
+        title: '病程不足 3 个月',
+        text: '慢性前列腺炎诊断通常要求病程≥3 个月；短期症状需先排除急性感染。'
+      }
+    ],
+    gaps: [
+      { when: function (a) { return a.cp_pain_site && a.cp_pain_site.length > 0; }, need: ['cp_pain_type'], text: '已记录疼痛部位，建议补充疼痛性质与加重/缓解因素。' },
+      { when: function (a) { return true; }, need: ['wk_cp_eps'], text: '建议记录 EPS 常规与培养（分型依据）。' }
+    ]
+  }));
+
+  /* ======================================================================
+     8. 精索静脉曲张
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'varicocele',
+    name: '精索静脉曲张',
+    abbr: 'VC',
+    group: '男科',
+    sex: 'male',
+    desc: '阴囊坠胀/不育：体位与 Valsalva 试验、分度、睾丸体积与精液分析。',
+    chief: {
+      sx: ['阴囊坠胀', '阴囊疼痛', '不育', '体检发现精索静脉曲张'],
+      defaultSymptom: '阴囊坠胀'
+    },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      return '患者' + db(a) + (a.vc_trigger || '') + '出现' + (a.vc_side || '') + a.chiefSx.join('伴');
+    },
+    hpi: [
+      {
+        title: '症状特点',
+        items: [
+          {
+            id: 'vc_side', type: 'choice', label: '侧别', req: true,
+            why: '左侧占绝大多数；右侧/双侧需警惕继发因素',
+            opts: [o('左侧'), o('右侧'), o('双侧')]
+          },
+          {
+            id: 'vc_trigger', type: 'choice', label: '起病诱因', noNarr: true,
+            why: '久站、负重、剧烈运动后加重',
+            opts: [o('无明显诱因'), o('久站后'), o('负重后'), o('剧烈运动后')]
+          },
+          {
+            id: 'vc_position', type: 'choice', label: '体位关系', req: true,
+            why: '平卧后消失支持原发性；不消失需排查腹膜后占位',
+            opts: [opt('站立加重', '站立/行走后加重，平卧后缓解'), opt('不缓解', '平卧后不缓解', { pos: '平卧不消失的精索静脉曲张需警惕肾肿瘤/腹膜后占位压迫，建议腹部 CT/MRI。' })]
+          },
+          {
+            id: 'vc_pain', type: 'choice', label: '疼痛',
+            why: '坠胀/钝痛为主，剧烈疼痛需排除睾丸扭转',
+            opts: [o('无', '无明显疼痛'), o('坠胀', '阴囊坠胀'), o('疼痛', '阴囊疼痛')]
+          },
+          {
+            id: 'vc_radiation', type: 'choice', label: '放射痛',
+            why: '可放射至腹股沟/下腹',
+            opts: [o('无', '无放射痛'), o('有', '向腹股沟/下腹放射')]
+          }
+        ]
+      },
+      {
+        title: '生育与既往史',
+        items: [
+          {
+            id: 'vc_infertility', type: 'choice', label: '不育', req: true,
+            why: '精索静脉曲张是男性不育的常见可纠正因素',
+            opts: [o('无', '无生育需求/未尝试'), o('有', '合并不育')]
+          },
+          {
+            id: 'vc_semen', type: 'text', label: '精液分析',
+            when: function (a) { return a.vc_infertility === '有'; },
+            why: '记录精子浓度、活力与畸形率',
+            ph: '精子浓度 12×10⁶/ml，前向运动 28%'
+          },
+          {
+            id: 'vc_surgery', type: 'choice', label: '既往手术',
+            why: '复发或再次手术影响方案',
+            opts: [o('无', '无阴囊/腹股沟手术史'), o('有', '有同侧手术史')]
+          },
+          {
+            id: 'vc_general', type: 'text', label: '一般情况', req: true, rows: 2,
+            why: '',
+            ph: '精神可，食欲可，睡眠可，体重无明显变化。',
+            quick: ['精神可，食欲可，睡眠可']
+          }
+        ]
+      }
+    ],
+    exam: [
+      {
+        title: '阴囊与精索查体',
+        lead: '专科查体：',
+        items: [
+          {
+            id: 'exam_vc_grade', type: 'choice', label: '曲张分度（站立 Valsalva）', req: true,
+            why: 'I 度触诊不明显、II 度可触及、III 度肉眼可见',
+            opts: [o('I度', '左侧精索静脉I度曲张'), o('II度', '左侧精索静脉II度曲张'), o('III度', '左侧精索静脉III度曲张'), o('无', '未见精索静脉曲张')]
+          },
+          {
+            id: 'exam_vc_testis', type: 'choice', label: '睾丸大小/质地',
+            why: '患侧睾丸萎缩是手术指征之一',
+            opts: [o('正常', '双侧睾丸大小、质地正常'), o('缩小', '患侧睾丸体积缩小'), o('变软', '患侧睾丸质地变软')]
+          },
+          {
+            id: 'exam_vc_epididymis', type: 'choice', label: '附睾',
+            why: '排除附睾炎/附睾囊肿',
+            opts: [o('正常', '双侧附睾未及异常'), o('结节', '附睾可及结节')]
+          }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_vc_us', name: '阴囊超声（含 Valsalva）', ph: '左精索静脉内径 3.2mm，Valsalva 后返流 1.2s', key: true },
+      { id: 'wk_vc_semen', name: '精液分析', ph: '精子浓度 15×10⁶/ml，前向运动 30%', key: true },
+      { id: 'wk_vc_hormone', name: '性激素（FSH/LH/T）', ph: 'FSH 4.2 IU/L，LH 3.1 IU/L，睾酮 4.5 ng/ml' },
+      { id: 'wk_vc_kidney', name: '腹部/肾超声（右侧或平卧不消失时）', ph: '双肾未见占位' }
+    ],
+    dx: {
+      base: '精索静脉曲张',
+      baseFor: function (a) { return (a.vc_side || '左侧') + '精索静脉曲张'; },
+      modifiers: [o('I度'), o('II度'), o('III度'), o('合并睾丸萎缩'), o('合并不育')],
+      diff: '附睾炎：附睾肿大压痛；睾丸肿瘤：睾丸质硬包块、肿瘤标志物升高；鞘膜积液：透光试验阳性；腹股沟疝：可复性包块、咳嗽冲击感；继发性精索静脉曲张：腹膜后肿瘤/肾肿瘤压迫，平卧不消失。'
+    },
+    plan: [
+      o('观察', '无症状/轻度者观察，避免久站负重'),
+      o('手术', '显微镜下精索静脉结扎术'),
+      o('介入', '介入栓塞治疗'),
+      o('精液复查', '术后 3–6 个月复查精液分析'),
+      o('生育指导', '生育咨询与生活方式指导')
+    ],
+    rules: [
+      {
+        test: function (a) { return a.vc_position === '不缓解'; }, level: 'danger',
+        title: '平卧不消失的精索静脉曲张',
+        text: '需排除肾肿瘤、腹膜后肿瘤等继发因素，建议腹部/肾 CT 或 MRI，必要时查肿瘤标志物。'
+      },
+      {
+        test: function (a) { return a.vc_side === '右侧'; }, level: 'warn',
+        title: '右侧精索静脉曲张',
+        text: '单纯右侧少见，应排查腹膜后占位与下腔静脉异常。'
+      }
+    ],
+    gaps: [
+      { when: function (a) { return a.vc_infertility === '有'; }, need: ['vc_semen'], text: '合并不育：请记录精液分析结果。' },
+      { when: function (a) { return true; }, need: ['wk_vc_us'], text: '建议记录阴囊超声静脉内径与返流时间。' }
+    ]
+  }));
+
+  /* ======================================================================
+     9. 鞘膜积液
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'hydrocele',
+    name: '鞘膜积液',
+    abbr: 'HYD',
+    group: '男科',
+    sex: 'male',
+    desc: '阴囊肿大：透光试验、睾丸触诊与超声，注意与疝、肿瘤鉴别。',
+    chief: { sx: ['阴囊肿大', '阴囊坠胀', '阴囊包块'], defaultSymptom: '阴囊肿大' },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      return '患者' + db(a) + '发现' + (a.hyd_side || '') + a.chiefSx.join('伴');
+    },
+    hpi: [
+      {
+        title: '症状特点',
+        items: [
+          { id: 'hyd_side', type: 'choice', label: '侧别', req: true, why: '单侧多见', opts: [o('左侧'), o('右侧'), o('双侧')] },
+          { id: 'hyd_size', type: 'choice', label: '大小变化', why: '逐渐增大提示交通性鞘膜积液或积液增多', opts: [o('逐渐增大', '逐渐增大'), o('稳定', '大小稳定'), o('时大时小', '时大时小（站立/活动后增大）')] },
+          { id: 'hyd_pain', type: 'choice', label: '疼痛', why: '一般无痛；突发疼痛需排除扭转/感染', opts: [o('无', '无明显疼痛'), o('坠胀', '坠胀不适'), o('疼痛', '疼痛明显')] },
+          { id: 'hyd_cause', type: 'choice', label: '可能诱因', why: '外伤、附睾炎、疝修补术后可继发', opts: [o('无', '无明显诱因'), o('外伤', '外伤后'), o('炎症', '附睾炎后'), o('手术', '疝/阴囊手术后')] }
+        ]
+      },
+      {
+        title: '一般情况',
+        items: [{ id: 'hyd_general', type: 'text', label: '一般情况', req: true, rows: 2, why: '', ph: '精神可，食欲可，睡眠可。', quick: ['精神可，食欲可，睡眠可'] }]
+      }
+    ],
+    exam: [
+      {
+        title: '阴囊查体',
+        lead: '专科查体：',
+        items: [
+          { id: 'exam_hyd_trans', type: 'choice', label: '透光试验', req: true, why: '阳性支持鞘膜积液；阴性需排除疝/肿瘤', opts: [o('阳性', '透光试验阳性'), o('阴性', '透光试验阴性')] },
+          { id: 'exam_hyd_testis', type: 'choice', label: '睾丸触诊', why: '积液较多时睾丸触不清', opts: [o('可及', '睾丸可触及，大小正常'), o('不清', '睾丸触诊不清'), o('异常', '睾丸质地异常/可及结节')] },
+          { id: 'exam_hyd_hernia', type: 'choice', label: '疝', why: '需与腹股沟疝鉴别', opts: [o('无', '未见腹股沟疝'), o('有', '合并腹股沟疝')] }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_hyd_us', name: '阴囊超声', ph: '右侧睾丸鞘膜积液，深约 4.2cm，睾丸大小正常', key: true },
+      { id: 'wk_hyd_urine', name: '尿常规', ph: '未见异常' }
+    ],
+    dx: {
+      base: '睾丸鞘膜积液',
+      baseFor: function (a) { return (a.hyd_side || '') + '睾丸鞘膜积液'; },
+      modifiers: [o('交通性'), o('继发性'), o('合并腹股沟疝')],
+      diff: '腹股沟斜疝：可复性包块、咳嗽冲击感、透光试验阴性；睾丸肿瘤：质硬包块、超声见实性肿物、肿瘤标志物升高；附睾炎：附睾肿大压痛；精索鞘膜积液：位于腹股沟区。'
+    },
+    plan: [
+      o('观察', '婴幼儿/无症状者观察'),
+      o('手术', '鞘膜翻转术/鞘膜切除术'),
+      o('处理疝', '合并疝同期修补'),
+      o('随访', '术后随访阴囊水肿与复发')
+    ],
+    rules: [
+      { test: function (a) { return a.exam_hyd_trans === '阴性'; }, level: 'warn', title: '透光试验阴性', text: '需排除腹股沟疝、睾丸肿瘤或血肿，建议阴囊超声与肿瘤标志物（必要时）。' },
+      { test: function (a) { return a.hyd_pain === '疼痛'; }, level: 'warn', title: '阴囊疼痛', text: '突发剧痛需急诊排除睾丸扭转（超声血流），勿按积液处理。' }
+    ],
+    gaps: [{ when: function (a) { return true; }, need: ['wk_hyd_us'], text: '建议记录阴囊超声结果（积液深度、睾丸情况）。' }]
+  }));
+
+  /* ======================================================================
+     10. 隐睾
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'cryptorchidism',
+    name: '隐睾',
+    abbr: 'UDT',
+    group: '男科',
+    sex: 'male',
+    desc: '阴囊空虚：定位、可回纳性、手术时机与恶变/生育告知。',
+    chief: { sx: ['阴囊空虚', '腹股沟包块', '体检发现隐睾'], defaultSymptom: '阴囊空虚' },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      return '患者' + db(a) + '发现' + (a.udt_side || '') + a.chiefSx.join('伴');
+    },
+    hpi: [
+      {
+        title: '发现与定位',
+        items: [
+          { id: 'udt_side', type: 'choice', label: '侧别', req: true, why: '单侧多见，双侧需评估激素与遗传', opts: [o('左侧'), o('右侧'), o('双侧')] },
+          { id: 'udt_age', type: 'text', label: '发现年龄', why: '6 月龄后未下降需手术，1 岁前完成', ph: '出生时即发现；或 3 岁时家长发现', quick: ['出生时即发现'] },
+          { id: 'udt_palpable', type: 'choice', label: '可否触及', why: '可触及者多为腹股沟型；不可触及需腹腔镜探查', opts: [o('可及', '腹股沟区可触及睾丸'), o('不可及', '阴囊及腹股沟区未触及睾丸')] },
+          { id: 'udt_reducible', type: 'choice', label: '可否回纳', why: '回缩性睾丸可观察，真性隐睾需手术', opts: [o('可回纳', '可回纳至阴囊'), o('不可回纳', '不能回纳至阴囊')] },
+          { id: 'udt_treat', type: 'multi', label: '既往治疗', why: '激素或手术史影响本次方案', opts: [o('未治疗', '未予特殊治疗'), o('激素治疗'), o('睾丸固定术')] }
+        ]
+      },
+      {
+        title: '一般情况',
+        items: [{ id: 'udt_general', type: 'text', label: '一般情况', req: true, rows: 2, why: '', ph: '精神可，食欲可，发育正常。', quick: ['精神可，食欲可，发育正常'] }]
+      }
+    ],
+    exam: [
+      {
+        title: '阴囊与腹股沟查体',
+        lead: '专科查体：',
+        items: [
+          { id: 'exam_udt_scrotum', type: 'choice', label: '阴囊发育', req: true, why: '阴囊发育情况影响手术方式', opts: [o('正常', '双侧阴囊发育可'), o('发育差', '患侧阴囊发育差')] },
+          { id: 'exam_udt_groin', type: 'choice', label: '腹股沟区', why: '可触及睾丸提示腹股沟型', opts: [o('未及', '腹股沟区未及包块'), o('可及', '腹股沟区可及睾丸样包块')] },
+          { id: 'exam_udt_contralateral', type: 'choice', label: '对侧睾丸', why: '对侧代偿性增大常见', opts: [o('正常', '对侧睾丸大小正常'), o('增大', '对侧睾丸代偿性增大')] }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_udt_us', name: '阴囊/腹股沟超声', ph: '右侧阴囊空虚，右侧腹股沟区见睾丸回声 1.2cm', key: true },
+      { id: 'wk_udt_hormone', name: '性激素（双侧/怀疑发育异常）', ph: 'FSH、LH、睾酮正常' }
+    ],
+    dx: {
+      base: '隐睾',
+      baseFor: function (a) { return (a.udt_side || '') + '隐睾'; },
+      modifiers: [o('腹股沟型'), o('腹腔型'), o('合并鞘膜积液'), o('合并腹股沟疝')],
+      diff: '回缩性睾丸：可回纳阴囊、无需手术；睾丸缺如：超声/腹腔镜未见睾丸；两性畸形：需染色体与激素评估；腹股沟淋巴结：质地硬、无睾丸形态。'
+    },
+    plan: [
+      o('手术', '睾丸固定术（1 岁前完成）'),
+      o('腹腔镜', '腹腔镜探查（不可触及型）'),
+      o('激素', '激素治疗（部分可触及型，按专科意见）'),
+      o('告知', '告知恶变风险与生育影响，成年后自查'),
+      o('随访', '术后随访睾丸位置、大小与发育')
+    ],
+    rules: [
+      { test: function (a) { return a.udt_age && /岁/.test(a.udt_age); }, level: 'info', title: '手术时机', text: '隐睾手术建议在 6–18 月龄完成；成年后就诊者仍需评估睾丸功能与恶变风险。' },
+      { test: function (a) { return a.udt_palpable === '不可及'; }, level: 'warn', title: '不可触及睾丸', text: '需腹腔镜探查定位，同时排除睾丸缺如与腹腔内睾丸恶变。' }
+    ],
+    gaps: [{ when: function (a) { return a.udt_palpable === '不可及'; }, need: ['wk_udt_us'], text: '不可触及：建议记录超声/腹腔镜定位结果。' }]
+  }));
+
+  /* ======================================================================
+     11. 通用泌尿外科模板
+     ====================================================================== */
+  DISEASES.push(mk({
+    id: 'general',
+    name: '通用泌尿外科模板',
+    abbr: 'GEN',
+    group: '通用',
+    desc: '未列出的病种：保留主诉、现病史与专科查体的标准结构，内容自由填写。',
+    chief: { sx: ['腰痛', '血尿', '排尿困难', '尿频尿急', '阴囊不适'], defaultSymptom: '泌尿系症状' },
+    opening: function (a) {
+      if (!(a.chiefSx && a.chiefSx.length)) return '';
+      return '患者' + db(a) + (a.gen_trigger || '') + '出现' + a.chiefSx.join('伴');
+    },
+    hpiDesc: '按“起病—主要症状—伴随症状—诊治经过—一般情况”记录；不确定的内容宁可不写，避免臆造。',
+    hpi: [
+      {
+        title: '起病与经过',
+        items: [
+          { id: 'gen_trigger', type: 'choice', label: '起病诱因', noNarr: true, opts: [o('无明显诱因'), o('劳累后'), o('受凉后'), o('外伤后'), o('术后')] },
+          { id: 'gen_course', type: 'choice', label: '病程特点', opts: [o('渐进性加重', '呈渐进性加重'), o('反复发作', '反复发作'), o('突发', '突发')] },
+          { id: 'gen_symptom', type: 'text', label: '主要症状描述', req: true, rows: 3, why: '部位、性质、程度、持续时间、加重/缓解因素', ph: '如：右侧腰部持续性胀痛，活动后加重，无放射' },
+          { id: 'gen_accompany', type: 'text', label: '伴随症状', rows: 2, why: '发热、恶心呕吐、血尿、排尿症状、体重变化等', ph: '伴恶心，无发热，无肉眼血尿' },
+          { id: 'gen_treat', type: 'text', label: '诊治经过', rows: 2, why: '院外检查、用药与疗效', ph: '院外查尿常规提示血尿，口服抗生素3天无好转' },
+          { id: 'gen_general', type: 'text', label: '一般情况', req: true, rows: 2, why: '精神、食欲、睡眠、体重、大小便', ph: '精神可，食欲可，睡眠可，体重无明显变化。', quick: ['精神可，食欲可，睡眠可，体重无明显变化'] }
+        ]
+      }
+    ],
+    exam: [
+      {
+        title: '泌尿外科专科查体',
+        lead: '专科查体：',
+        items: [
+          { id: 'exam_gen_flank', type: 'choice', label: '肾区叩击痛', req: true, opts: [o('无', '双肾区无叩击痛'), o('左', '左肾区叩击痛'), o('右', '右肾区叩击痛'), o('双', '双肾区叩击痛')] },
+          { id: 'exam_gen_abdomen', type: 'choice', label: '腹部', req: true, opts: [o('软', '腹软，无压痛及反跳痛'), o('压痛', '腹部压痛'), o('包块', '腹部可及包块')] },
+          { id: 'exam_gen_other', type: 'text', label: '其他专科体征', rows: 2, ph: '如：下腹部膨隆；外生殖器未见异常；DRE 前列腺 II 度增大' }
+        ]
+      }
+    ],
+    workup: [
+      { id: 'wk_gen_urine', name: '尿常规', ph: 'RBC 5/HP，WBC 3/HP', key: true },
+      { id: 'wk_gen_cbc', name: '血常规 + 生化', ph: '未见明显异常' },
+      { id: 'wk_gen_us', name: '泌尿系超声', ph: '双肾、输尿管、膀胱未见明显异常', key: true },
+      { id: 'wk_gen_other', name: '其他检查', ph: 'CT / MRI / 膀胱镜等结果' }
+    ],
+    dx: {
+      base: '泌尿系统疾病（待明确）',
+      modifiers: [o('合并感染'), o('合并梗阻'), o('合并肾功能不全')],
+      diff: '按需要考虑感染、结石、肿瘤、梗阻、外伤等方向鉴别，写明关键依据。'
+    },
+    plan: [
+      o('完善检查', '完善相关检查明确诊断'),
+      o('对症', '对症支持治疗'),
+      o('抗感染', '抗感染治疗'),
+      o('手术', '手术治疗（按病情）'),
+      o('随访', '门诊随访')
+    ],
+    rules: [],
+    gaps: [{ when: function (a) { return true; }, need: ['wk_gen_us'], text: '建议至少完成泌尿系超声，避免遗漏梗阻/占位。' }]
+  }));
+})();
+
+</script>
+<script>
+/* ==========================================================================
+   泌尿外科病历检索 · 只读小工具
+   数据来源：同源 localStorage（书写工具实时数据）或导入的 JSON 备份
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var LIVE_KEY = 'uro_assistant_v1';
+  var CACHE_KEY = 'uro_search_cache_v1';
+  var DISEASES = window.URO_DISEASES || [];
+
+  var S = { source: 'none', patients: [], livePatients: [], importedAt: 0 };
+  var toastTimer = null;
+  var modalRoot = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function dateOffset(n) {
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function diseaseName(id) {
+    for (var i = 0; i < DISEASES.length; i++) if (DISEASES[i].id === id) return DISEASES[i].name;
+    return '未选病种';
+  }
+  function readStore(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      return (data && Array.isArray(data.patients)) ? data : null;
+    } catch (e) { return null; }
+  }
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- 数据源 ---------------- */
+
+  function loadSources() {
+    var live = readStore(LIVE_KEY);
+    var cache = readStore(CACHE_KEY);
+    S.livePatients = live ? live.patients : [];
+    if (live) {
+      S.source = 'live';
+      S.patients = live.patients;
+      S.importedAt = 0;
+    } else if (cache) {
+      S.source = 'import';
+      S.patients = cache.patients;
+      S.importedAt = cache.importedAt || 0;
+    } else {
+      S.source = 'none';
+      S.patients = [];
+      S.importedAt = 0;
+    }
+  }
+
+  function renderSource() {
+    var badge = $('#sourceBadge');
+    var liveBtn = $('#btnLive');
+    var n = S.patients.length;
+    badge.className = 'source-badge';
+    if (S.source === 'live') {
+      badge.textContent = '实时数据 · ' + n + ' 份';
+      liveBtn.hidden = true;
+    } else if (S.source === 'import') {
+      badge.textContent = '导入备份 · ' + n + ' 份';
+      badge.classList.add('import');
+      liveBtn.hidden = !S.livePatients.length;
+    } else {
+      badge.textContent = '暂无数据';
+      badge.classList.add('none');
+      liveBtn.hidden = true;
+    }
+  }
+
+  /* ---------------- 过滤与分组 ---------------- */
+
+  function filtered() {
+    var q = $('#q').value.trim().toLowerCase();
+    var day = $('#date').value;
+    var list = S.patients.filter(function (p) {
+      if (day && p.admitDate !== day) return false;
+      if (!q) return true;
+      var hay = [p.name, p.admissionNo, p.bed, p.sex, diseaseName(p.diseaseId)].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    list.sort(function (a, b) {
+      var da = a.admitDate || '';
+      var db = b.admitDate || '';
+      if (da !== db) return da < db ? 1 : -1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    return list;
+  }
+
+  function rowHTML(p) {
+    var t = new Date(p.updatedAt || p.createdAt || Date.now());
+    return '<button class="pl-item" data-pid="' + esc(p.id) + '">' +
+      '<span class="pl-avatar">' + esc((p.name || '?').slice(0, 1)) + '</span>' +
+      '<span style="min-width:0"><span class="pl-name">' + esc(p.name) + '</span>' +
+      '<span class="pl-meta">' + esc(p.sex) + (p.age ? ' · ' + esc(p.age) + '岁' : '') +
+      ' · ' + esc(diseaseName(p.diseaseId)) +
+      (p.admissionNo ? ' · ' + esc(p.admissionNo) : ' · 无住院号') + '</span></span>' +
+      '<span class="pl-right">' + pad(t.getMonth() + 1) + '/' + pad(t.getDate()) + ' ' +
+      pad(t.getHours()) + ':' + pad(t.getMinutes()) + '<br>查看 ›</span></button>';
+  }
+
+  function render() {
+    var list = filtered();
+    var groups = {};
+    list.forEach(function (p) {
+      var k = p.admitDate || '未填入院日期';
+      if (!groups[k]) groups[k] = [];
+      groups[k].push(p);
+    });
+    var keys = Object.keys(groups).sort(function (a, b) {
+      if (a === '未填入院日期') return 1;
+      if (b === '未填入院日期') return -1;
+      return a < b ? 1 : -1;
+    });
+
+    $('#groups').innerHTML = keys.map(function (k) {
+      return '<div class="pl-group"><div class="pl-group-head"><span>' + esc(k) + '</span><span>' + groups[k].length + ' 份</span></div>' +
+        groups[k].map(rowHTML).join('') + '</div>';
+    }).join('');
+
+    var q = $('#q').value.trim();
+    var bits = ['共 ' + list.length + ' 份'];
+    if ($('#date').value) bits.push('入院日期 ' + $('#date').value);
+    if (q) bits.push('“' + q + '”');
+    $('#summary').textContent = bits.join(' · ');
+
+    $$('.df-chip').forEach(function (b) {
+      b.classList.toggle('on', (b.dataset.day || '') === ($('#date').value || ''));
+    });
+
+    $$('#groups .pl-item').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var p = S.patients.filter(function (x) { return x.id === el.dataset.pid; })[0];
+        if (p) openViewer(p);
+      });
+    });
+
+    $('#empty').hidden = list.length > 0;
+    if (!list.length && !S.patients.length) {
+      $('#empty').querySelector('b').textContent = '没有可检索的记录';
+    } else if (!list.length) {
+      $('#empty').querySelector('b').textContent = '没有匹配的记录';
+    }
+  }
+
+  /* ---------------- 记录查看 ---------------- */
+
+  function fileName(p) {
+    function part(v, fb) {
+      var s = String(v == null ? '' : v).replace(/[\\/:*?"<>|\r\n\t]/g, '').trim();
+      return s || fb;
+    }
+    return part(p.name, '未命名') + '_' + part(p.admissionNo, '无住院号') + '_' + part(p.admitDate, '无入院日期') + '.txt';
+  }
+
+  function openViewer(p) {
+    var text = p.recordText || '';
+    var head = '<div class="viewer-head">' +
+      '<div><b>' + esc(p.name) + '</b><span>' + esc(p.sex) + (p.age ? ' · ' + esc(p.age) + '岁' : '') +
+      ' · ' + esc(diseaseName(p.diseaseId)) + '</span></div>' +
+      '<div class="viewer-meta">住院号：' + esc(p.admissionNo || '—') + '<br>' +
+      '入院日期：' + esc(p.admitDate || '—') + ' · 床号：' + esc(p.bed || '—') + '</div></div>';
+    var body = text
+      ? '<div class="record-view" id="recView">' + esc(text) + '</div>'
+      : head + '<div class="viewer-missing">这条记录还没有文本快照。<br>请打开「病历助手」中的该患者并保存一次，再回到这里点「刷新」；或重新导出/导入 JSON 备份。</div>';
+
+    openModal(p.name + ' · ' + diseaseName(p.diseaseId), body,
+      '<button class="btn" id="vCopy"' + (text ? '' : ' disabled') + '>复制全文</button>' +
+      '<button class="btn" id="vExport"' + (text ? '' : ' disabled') + '>导出 .txt</button>' +
+      '<button class="btn primary" data-close="1">关闭</button>',
+      function (root) {
+        if (!text) return;
+        root.querySelector('#vCopy').addEventListener('click', function () {
+          copyText(text);
+          toast('已复制全文');
+        });
+        root.querySelector('#vExport').addEventListener('click', function () {
+          download(fileName(p), text);
+          toast('已导出：' + fileName(p));
+        });
+      });
+  }
+
+  function openModal(title, body, foot, onMount) {
+    modalRoot.innerHTML =
+      '<div class="modal-bg" data-close="1"></div>' +
+      '<div class="modal viewer-modal" role="dialog" aria-modal="true">' +
+        '<div class="modal-head"><h3>' + esc(title) + '</h3><div class="spacer"></div>' +
+        '<button class="x-btn" data-close="1">✕</button></div>' +
+        '<div class="modal-body">' + body + '</div>' +
+        (foot ? '<div class="modal-foot">' + foot + '</div>' : '') +
+      '</div>';
+    modalRoot.classList.add('open');
+    if (onMount) onMount(modalRoot);
+  }
+
+  function closeModal() {
+    modalRoot.classList.remove('open');
+    modalRoot.innerHTML = '';
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* noop */ }
+    document.body.removeChild(ta);
+  }
+  function download(name, text) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+  }
+
+  /* ---------------- 导入 / 刷新 ---------------- */
+
+  function importBackup() {
+    $('#importFile').click();
+  }
+
+  function onImportFile(e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        if (!data || !Array.isArray(data.patients)) throw new Error('格式不正确');
+        var cache = { v: 1, importedAt: Date.now(), patients: data.patients };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+        S.source = 'import';
+        S.patients = data.patients;
+        S.importedAt = cache.importedAt;
+        renderSource();
+        render();
+        toast('已导入 ' + data.patients.length + ' 份（只读）');
+      } catch (err) {
+        toast('导入失败：文件格式不正确');
+      }
+    };
+    reader.readAsText(f);
+  }
+
+  function refreshLive() {
+    var live = readStore(LIVE_KEY);
+    if (live) {
+      S.source = 'live';
+      S.patients = live.patients;
+      S.livePatients = live.patients;
+      S.importedAt = 0;
+      renderSource();
+      render();
+      toast('已刷新本机数据');
+    } else {
+      toast(S.source === 'import' ? '未检测到书写工具的本机数据，仍显示导入备份' : '未检测到本机数据');
+    }
+  }
+
+  function useLive() {
+    if (!S.livePatients.length) { toast('没有可用的实时数据'); return; }
+    S.source = 'live';
+    S.patients = S.livePatients;
+    renderSource();
+    render();
+    toast('已切换到实时数据');
+  }
+
+  /* ---------------- 启动 ---------------- */
+
+  function init() {
+    modalRoot = $('#modalRoot');
+    var today = todayStr();
+    var yesterday = dateOffset(-1);
+
+    $$('.df-chip').forEach(function (b) {
+      if (b.dataset.day === 'today') b.dataset.day = today;
+      if (b.dataset.day === 'yesterday') b.dataset.day = yesterday;
+      b.addEventListener('click', function () {
+        $('#date').value = b.dataset.day || '';
+        render();
+      });
+    });
+    $('#date').addEventListener('change', render);
+    $('#q').addEventListener('input', render);
+    $('#btnImport').addEventListener('click', importBackup);
+    $('#btnRefresh').addEventListener('click', refreshLive);
+    $('#btnLive').addEventListener('click', useLive);
+    $('#importFile').addEventListener('change', onImportFile);
+    $$('[data-import]').forEach(function (b) { b.addEventListener('click', importBackup); });
+
+    modalRoot.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    loadSources();
+    renderSource();
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<script src="hostfoot.js" defer></script>
+<script>if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=3c0cb1e41c3e').catch(function(){})})}</script>
+</body>
+</html>
