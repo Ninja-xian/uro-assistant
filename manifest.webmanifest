@@ -1,0 +1,17 @@
+{
+  "name": "泌尿外科病历助手",
+  "short_name": "病历助手",
+  "description": "结构化问诊与入院记录草稿；仅辅助记录，不生成诊断。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4f6",
+  "theme_color": "#0d7490",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
